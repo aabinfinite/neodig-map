@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var q=new URLSearchParams(location.search),t=q.get("theme");try{t=t||localStorage.getItem("ccmap-theme")}catch(e){}
+if(!t)t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.dataset.theme=t;})();</script>
+<title>NeoDig: how it works, in one picture</title>
+<style>
+:root{
+  --font:"Inter","SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  --bg:#f4f3ee; --grid:rgba(40,40,30,.11); --ink:#1c1d1a; --mute:#6b6a63; --faint:#97958c; --line:rgba(30,30,20,.11);
+  --card:#ffffff; --glass:rgba(250,249,245,.78); --btn:#ffffff; --btn-h:#f3f2ec;
+  --acc:#3b6fe0; --hl:#f2b632; --edge:#9ea2ab; --flow:#3b6fe0; --elab-bg:#ffffff; --elab-b:rgba(0,0,0,.09); --elab-ink:#55554e;
+  --shadow:rgba(30,30,10,.10); --rowline:rgba(0,0,0,.16); --freeze-line:#2b303b; --tipbg:#22232a;
+  --z-cluster:rgba(59,111,224,.065); --z-cluster-ink:#3c5f8f;
+  --z-drive:rgba(60,150,80,.08); --z-drive-ink:#3f7343;
+  --z-laptop:rgba(214,140,60,.10); --z-laptop-ink:#8a5a24;
+  --z-gideon:rgba(140,90,200,.075); --z-gideon-ink:#6b4a92;
+  --k-raw:#fffdf7; --k-raw-b:#c19a48;  --k-step:#ffffff; --k-step-b:#8796ad;  --k-check:#fcf8fd; --k-check-b:#9a7aa6;
+  --k-freeze:#232833; --k-freeze-b:#11141a; --k-vault:#fff6f3; --k-vault-b:#c0664f; --k-result:#f5faf5; --k-result-b:#4f9a5a;
+  --k-compare:#fffaeb; --k-compare-b:#c39a2a; --k-web:#fff7ee; --k-web-b:#c9803a; --hatch:#ecc9bf;
+  --p-bg:rgba(0,0,0,.028); --p-ink:#3a3b36; --p-mute:#7a7972; --p-soft:rgba(40,40,30,.13); --p-acc:#d69a22; --p-acc2:#56a06a;
+  --p-neg:#d1453b; --p-pos:#3b78d8; --p-nA:#2f3a4a; --p-nB:#8a93a3; --p-plate:#f1e7c9; --p-col:#c8a24e; --p-cell:#f4dede; --p-nuc:#c98f8f;
+}
+html[data-theme=dark]{
+  --bg:#0a0c11; --grid:rgba(255,255,255,.07); --ink:#e9ebf1; --mute:#9aa1b0; --faint:#6b7282; --line:rgba(255,255,255,.09);
+  --card:#141821; --glass:rgba(12,14,20,.72); --btn:#161a23; --btn-h:#1e2330;
+  --acc:#7aa2ff; --hl:#ffc847; --edge:#495062; --flow:#7aa2ff; --elab-bg:#151922; --elab-b:rgba(255,255,255,.09); --elab-ink:#aeb5c3;
+  --shadow:rgba(0,0,0,.55); --rowline:rgba(255,255,255,.14); --freeze-line:#c8d3ff; --tipbg:#1b2030;
+  --z-cluster:rgba(100,145,255,.055); --z-cluster-ink:#8fb0ff;
+  --z-drive:rgba(80,200,120,.055); --z-drive-ink:#7fd49a;
+  --z-laptop:rgba(255,170,80,.06); --z-laptop-ink:#f0b77a;
+  --z-gideon:rgba(190,130,255,.065); --z-gideon-ink:#c9a5ff;
+  --k-raw:#17150f; --k-raw-b:#d9b45c;  --k-step:#141821; --k-step-b:#6f7fa3;  --k-check:#18141d; --k-check-b:#b48ed6;
+  --k-freeze:#1e2638; --k-freeze-b:#9fb4ff; --k-vault:#1d1314; --k-vault-b:#ea7d64; --k-result:#101a14; --k-result-b:#5fc27a;
+  --k-compare:#1c190d; --k-compare-b:#e6b93f; --k-web:#1d150e; --k-web-b:#ee9a4c; --hatch:#4a2622;
+  --p-bg:rgba(255,255,255,.035); --p-ink:#d6dae3; --p-mute:#8d94a3; --p-soft:rgba(255,255,255,.13); --p-acc:#f0b43c; --p-acc2:#6fd08a;
+  --p-neg:#ff6b5e; --p-pos:#6ea2ff; --p-nA:#e9ebf1; --p-nB:#8f98aa; --p-plate:#2a2515; --p-col:#d9b45c; --p-cell:#3a2226; --p-nuc:#a8666d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);overflow:hidden;
+  -webkit-font-smoothing:antialiased}
+html.ready body{transition:background .35s ease,color .35s ease}
+#top{position:fixed;left:12px;right:12px;top:10px;height:54px;display:flex;align-items:center;gap:8px;padding:0 10px 0 14px;
+  background:var(--glass);border:1px solid var(--line);border-radius:16px;z-index:20;backdrop-filter:saturate(160%) blur(14px);
+  -webkit-backdrop-filter:saturate(160%) blur(14px);box-shadow:0 8px 30px var(--shadow)}
+#brand{display:flex;align-items:center;gap:10px;margin-right:6px}
+#brand svg{flex:none}
+#top h1{font-size:15.5px;margin:0;white-space:nowrap;letter-spacing:-.01em;font-weight:680}
+#top h1 span{color:var(--mute);font-weight:500}
+#crumb{font-size:13.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:60px;padding-left:12px;border-left:1px solid var(--line)}
+#crumb a{color:var(--acc);cursor:pointer;text-decoration:none}
+#crumb a:hover{text-decoration:underline}
+button,.btn{font:inherit;font-size:13.5px;font-weight:520;cursor:pointer;border:1px solid var(--line);background:var(--btn);color:var(--ink);
+  border-radius:10px;padding:6px 11px;white-space:nowrap;transition:background .15s,border-color .15s,transform .1s}
+button:hover{background:var(--btn-h);border-color:var(--rowline)}
+button:active{transform:translateY(1px)}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#theme{width:36px;height:34px;padding:0;display:grid;place-items:center}
+#theme svg{width:17px;height:17px;stroke:var(--ink);fill:none;stroke-width:1.8}
+#searchwrap{position:relative}
+#search{font:inherit;font-size:13.5px;width:220px;padding:7px 11px;border:1px solid var(--line);border-radius:10px;background:var(--btn);color:var(--ink);outline:none}
+#search:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+#results{position:absolute;top:42px;right:0;width:390px;max-height:60vh;overflow:auto;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;box-shadow:0 16px 40px var(--shadow);display:none}
+#results div{padding:9px 13px;cursor:pointer;border-bottom:1px solid var(--line)}
+#results div:hover,#results div.sel{background:var(--btn-h)}
+#results small{display:block;color:var(--mute);font-size:12.5px}
+#stage{position:fixed;left:0;top:0;right:0;bottom:0;cursor:grab}
+#stage.drag{cursor:grabbing}
+svg#map{width:100%;height:100%;display:block;user-select:none}
+.node{cursor:pointer}
+.node .box{stroke-width:1.3;transition:stroke-width .15s}
+.node:hover .box{stroke-width:2.4}
+.node.sel .box{stroke:var(--acc)!important;stroke-width:3}
+.node.sel{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--acc) 45%,transparent))}
+.node.hit .box{stroke:var(--hl)!important;stroke-width:4}
+.node.dim{opacity:.28}
+.edge path{fill:none;stroke:var(--edge);stroke-width:1.7}
+.edge path.flow{stroke:var(--flow);stroke-width:2;stroke-dasharray:2 16;stroke-linecap:round;opacity:.0;animation:flow 1.4s linear infinite}
+html[data-theme=dark] .edge path.flow{opacity:.55}
+.edge.hot path{stroke:var(--acc);stroke-width:2.4}
+.edge.hot path.flow{opacity:1;stroke:#fff;stroke-width:2.4}
+html:not([data-theme=dark]) .edge.hot path.flow{stroke:var(--acc);opacity:.9}
+html[data-theme=dark] .edge.hot path:not(.flow){filter:drop-shadow(0 0 4px var(--acc))}
+@keyframes flow{to{stroke-dashoffset:-36}}
+@media (prefers-reduced-motion:reduce){.edge path.flow{animation:none}}
+body.export .edge path.flow{display:none}
+.elabel rect{fill:var(--elab-bg);stroke:var(--elab-b)}
+.elabel text{font-size:12.5px;fill:var(--elab-ink)}
+.elabel.hot rect{stroke:var(--acc)}
+.ntitle{font-weight:680;font-size:16px;letter-spacing:-.005em;fill:var(--ink)}
+.ntext{font-size:13.3px;fill:var(--mute)}
+.nsub{font-size:12px;fill:var(--acc);font-weight:600}
+.zonelabel{font-size:13.5px;font-weight:700;letter-spacing:.09em}
+.rowlabel{font-size:24px;font-weight:780;fill:var(--ink);letter-spacing:.06em;opacity:.85}
+.colhead{font-size:15px;font-weight:680;fill:var(--ink)}
+.colsub{font-size:12.5px;fill:var(--faint);font-style:italic}
+.freezetxt{font-size:13.5px;font-weight:700;letter-spacing:.09em;fill:var(--bg)}
+/* pictures */
+.p-bgr{fill:var(--p-bg)}
+.p-t{font-size:11px;fill:var(--p-mute)} .p-tb{font-size:12px;font-weight:700;fill:var(--p-ink)}
+.p-tw{font-size:11px;fill:#dfe6ff} .p-tbw{font-size:12px;font-weight:700;fill:#fff}
+.p-neg{stroke:var(--p-neg);stroke-width:1.3;opacity:.75} .p-pos{stroke:var(--p-pos);stroke-width:1.6;opacity:.8} .p-thin{stroke-width:.8}
+.p-nodeA{fill:var(--p-nA)} .p-nodeB{fill:var(--p-nB)} .p-nodeAsq{fill:var(--p-nA);opacity:.85} .p-nodeBsq{fill:var(--p-nB)}
+.p-grp{fill:none;stroke:var(--p-soft);stroke-width:1.4;stroke-dasharray:3 3}
+.p-hneg{fill:var(--p-neg)} .p-hpos{fill:var(--p-pos)}
+.p-soft{fill:var(--p-soft)} .p-acc{fill:var(--p-acc)} .p-acc2{fill:var(--p-acc2)} .p-gene{fill:var(--p-nB)}
+.p-ink-s{stroke:var(--p-ink);stroke-width:2} .p-ink-l{stroke:var(--p-soft);stroke-width:2}
+.p-doc{fill:var(--card);stroke:var(--p-soft);stroke-width:1.2}
+.p-chrom{fill:none;stroke:var(--p-acc);stroke-width:3.2;stroke-linecap:round}
+.p-plate{fill:var(--p-plate);stroke:var(--p-soft)} .p-col{fill:var(--p-col);opacity:.85} .p-colsick{fill:var(--p-neg)}
+.p-lock{fill:var(--p-acc)} .p-hole{fill:var(--k-freeze)} .p-heldbar{fill:var(--k-vault-b);opacity:.85}
+.p-axis{stroke:var(--p-soft);stroke-width:1.4} .p-dot{fill:var(--p-nB);opacity:.8} .p-fit{stroke:var(--p-ink);stroke-width:2}
+.p-band{fill:var(--p-acc);opacity:.18} .p-resid{stroke:var(--p-neg);stroke-width:1.6;stroke-dasharray:2 2}
+.p-out{fill:var(--p-neg)} .p-outpos{fill:var(--p-pos)}
+.p-mag{fill:none;stroke:var(--p-ink);stroke-width:2.6} .p-magh{stroke:var(--p-ink);stroke-width:4;stroke-linecap:round}
+.p-fp{stroke:#9fb4ff;stroke-width:1.6;opacity:.8}
+.p-thr{stroke:var(--p-ink);stroke-width:1.3;stroke-dasharray:4 3}
+.p-layer0{fill:var(--p-acc);opacity:.55} .p-layer1{fill:var(--p-acc2);opacity:.55} .p-layer2{fill:var(--p-pos);opacity:.55}
+.p-cloud{fill:var(--p-soft)} .p-win{fill:var(--card);stroke:var(--p-soft)} .p-winbar{fill:var(--p-soft)}
+.p-cell{fill:var(--p-cell);stroke:var(--p-nuc);stroke-width:1.2} .p-nuc{fill:var(--p-nuc);opacity:.8}
+.p-yeast{fill:var(--p-plate);stroke:var(--p-col);stroke-width:1.4} .p-link{fill:none;stroke:var(--p-acc);stroke-width:2.2;stroke-dasharray:5 4}
+.p-mini{fill:var(--card);stroke:var(--p-soft);stroke-width:1.3} .p-arrow{stroke:var(--p-mute);stroke-width:1.6}
+.p-funnel{fill:var(--p-soft);stroke:var(--p-mute);stroke-width:1.2}
+.p-star{fill:var(--p-acc)} .p-cut{fill:none;stroke:var(--p-neg);stroke-width:1.6}
+/* panel */
+#panel{position:fixed;top:76px;right:12px;width:430px;max-height:calc(100% - 90px);overflow:auto;background:var(--card);color:var(--ink);
+  border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 50px var(--shadow);padding:20px 22px;z-index:15;display:none;
+  animation:pin .22s ease}
+@keyframes pin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#panel h2{font-size:20px;margin:6px 30px 6px 0;line-height:1.25;letter-spacing:-.01em}
+#panel .one{color:var(--mute);margin:0 0 12px}
+#panel dl{margin:0}
+#panel dt{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin-top:14px}
+#panel dd{margin:3px 0 0}
+#panel dd.vs{border-left:3px solid var(--z-gideon-ink);padding-left:10px}
+#panel .internal{font-size:12px;color:var(--faint);margin-top:16px;border-top:1px solid var(--line);padding-top:8px}
+#panel .close{position:absolute;top:12px;right:12px;border:none;background:none;font-size:22px;line-height:1;color:var(--mute);padding:4px 8px}
+#panel .open{margin-top:14px;margin-right:6px;background:var(--acc);color:#fff;border-color:var(--acc)}
+#panel ul{margin:4px 0 0;padding-left:20px}
+#panel li{margin:3px 0}
+#panel .pic{border-radius:12px;background:var(--p-bg);margin:4px 0 10px;display:block;width:100%;height:auto}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:20px;margin:0 4px 4px 0;border:1px solid var(--line);color:var(--mute)}
+.term{border-bottom:1.5px dotted var(--faint);cursor:help}
+.unclear{color:#d0583c;font-style:italic}
+#tip{position:fixed;max-width:340px;background:var(--tipbg);color:#fff;font-size:13.5px;padding:9px 12px;border-radius:10px;pointer-events:none;
+  z-index:40;display:none;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#tip b{color:#ffe3a1}
+/* legend */
+#legend{position:fixed;left:12px;bottom:12px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:13px;z-index:10;max-width:340px;box-shadow:0 10px 30px var(--shadow)}
+#legend .row{display:flex;align-items:center;gap:8px;margin:3px 0}
+#legend .sw{width:22px;height:14px;border-radius:4px;flex:none}
+#legend h4{margin:0 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+#legchip{position:fixed;left:12px;bottom:12px;z-index:10}
+body.export #legchip{display:none!important}
+#legend .hide{float:right;border:none;background:none;padding:0 2px;color:var(--mute);font-size:12px}
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;font-size:12.5px;color:var(--mute);background:var(--glass);
+  backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:20px;padding:5px 14px;z-index:10;white-space:nowrap}
+#zoomctl{position:fixed;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px;z-index:10}
+#zoomctl button{width:38px;height:38px;padding:0;font-size:18px;background:var(--glass);backdrop-filter:blur(10px)}
+body.export #top,body.export #legend,body.export #hint,body.export #zoomctl,body.export #panel{display:none!important}
+@media (max-width:1250px){#crumb{display:none}#search{width:150px}}
+@media print{#top,#hint,#zoomctl,#panel{display:none}}
+</style>
+</head>
+<body>
+<div id="top">
+  <div id="brand"><svg width="26" height="26" viewBox="0 0 26 26"><rect x="1" y="1" width="24" height="24" rx="7" fill="var(--ink)"/><circle cx="9" cy="9" r="2.4" fill="var(--bg)"/><circle cx="9" cy="17" r="2.4" fill="var(--bg)"/><circle cx="17" cy="9" r="2.4" fill="var(--bg)"/><circle cx="17" cy="17" r="2.4" fill="var(--bg)"/><path d="M9 9L17 17M9 17L17 9" stroke="var(--p-neg)" stroke-width="1.6"/></svg>
+  <h1>NeoDig <span>· pipeline map</span></h1></div>
+  <div id="crumb"></div>
+  <button id="bOverview" title="Back to the whole story">Whole map</button>
+  <button id="bGloss">Glossary</button>
+  <div id="searchwrap"><input id="search" placeholder="Find a step…  ( / )" autocomplete="off"><div id="results"></div></div>
+  <button id="bFit" title="Fit to screen (F)">Fit to screen</button>
+  <button id="bPng" title="Save this view as a PNG picture">Save PNG</button>
+  <button id="theme" title="Light / dark (T)"><svg viewBox="0 0 24 24"><path id="themeIcon" d=""/></svg></button>
+</div>
+<div id="stage"><svg id="map" xmlns="http://www.w3.org/2000/svg"><defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" style="fill:var(--edge)"/></marker>
+  <marker id="arrHot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" style="fill:var(--acc)"/></marker>
+  <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="10" style="stroke:var(--hatch)" stroke-width="3"/></pattern>
+  <filter id="sh" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="5" style="flood-color:var(--shadow)" flood-opacity="1"/></filter>
+</defs><g id="world"></g></svg></div>
+<div id="panel"></div>
+<div id="tip"></div>
+<div id="legend"></div>
+<div id="hint">Drag to move · scroll or pinch to zoom · click a box for details · double-click for the steps inside · T = dark mode</div>
+<div id="zoomctl"><button id="zin" title="Zoom in">+</button><button id="zout" title="Zoom out">−</button></div>
+
+<script>
+/* NeoDig pipeline map: data. Facts come from the project's own files (cited in each box's "From" line). */
+window.MAPDATA = {
+ layout:{colW:300, colGap:150, boxW:290, rowH:275},
+ columns:[
+  {col:0,label:"1 · Raw data",sub:"published experiments"},
+  {col:1,label:"2 · Preparing the data",sub:"clean, count, split"},
+  {col:2,label:"3 · Scoring",sub:"growth → evidence"},
+  {col:3,label:"4 · Searching",sub:"find gene groups"},
+  {col:4,label:"5 · Checking the method",sub:"fake data, gates"},
+  {col:5,label:"6 · Freeze and test",sub:"lock, then read once"},
+  {col:6,label:"7 · Final results",sub:"releases 2.0 – 2.3"},
+  {col:7,label:"8 · Stored",sub:"bundles"},
+  {col:8,label:"9 · Looking at results",sub:"the website"}
+ ],
+ rows:[
+  {row:0.75,label:"YEAST",sub:"the main project",up:335,down:500},
+  {row:3.05,label:"HUMAN",sub:"added later (M10)",up:205,down:205}
+ ],
+ zones:[
+  {zone:"cluster",from:0,to:6},
+  {zone:"drive",from:7,to:7},
+  {zone:"laptop",from:8,to:8}
+ ],
+ freezeLine:{col:4,label:"🔒  THE FREEZE",left:"left of the line: settings may still change · right of it: everything locked, held-back data read once"},
+ nodes:[], edges:[], openQuestions:[], about:""
+};
+
+/* ---------------- YEAST ROW: raw data and processing up to the freeze ---------------- */
+MAPDATA.nodes.push(
+
+/* ===== RAW DATA ===== */
+{id:"raw2016", kind:"raw", zone:"cluster", col:0, row:0, icon:"🧫",
+ title:"Costanzo et al. 2016: the yeast double-mutant map",
+ text:"A huge experiment that crossed thousands of yeast {{mutant|mutant strains}} in pairs and measured how well each pair grew. This is the main data.",
+ in:"Nothing: this is where everything starts.",
+ out:["About 20.3 million measurements of double-mutant growth, from four files: non-essential × non-essential genes, essential × non-essential, essential × essential, and weakened (DAmP) strains.",
+      "A spreadsheet of single-mutant growth for 10,859 strains."],
+ why:"It is the largest map of {{gi|genetic interactions}} in any organism, and it is the same experiment GIDEON used.",
+ where:"Tufts cluster, in the project's raw-data folder. A second copy of the researcher's own download is also on the cluster and on your laptop.",
+ more:["Authors: Costanzo M. et al. (Boone lab), Science 2016. Data File S1, downloaded from thecellmap.org (a 521 MB zip).",
+       "Two different releases of this data exist on the cluster. They differ (scores agree to within 0.001 in only 8% of rows). NeoDig reads the thecellmap.org copy, because it covers all 4,459 of GIDEON's genes and every strain is in the strain spreadsheet. Your own GIDEON runs used the other copy (S1.zip).",
+       "NeoDig keeps the data as published (4,807 non-essential genes, 9.1 million gene pairs), instead of applying GIDEON's extra cleaning (4,459 genes, 6.8 million pairs). This was your decision."],
+ milestone:"Read in by M0 (first real read on the cluster 2026-12-11).",
+ species:"Yeast only.",
+ internal:"costanzo2016_pairwise (SGA_NxN, SGA_ExN_NxE, SGA_ExE, SGA_DAmP) + costanzo2016_strains; decisions D4, D16",
+ sources:"docs/data_sources.md; M3_report.md (D4, D16)"},
+
+{id:"rawsupport", kind:"raw", zone:"cluster", col:0, row:1, icon:"📚",
+ title:"Supporting yeast data",
+ text:"Older and newer repeat experiments, the yeast genome map, and outside knowledge used to check and label results.",
+ in:"Nothing: published data.",
+ out:["**Costanzo 2010**: the earlier genome-wide screen (160 MB). Used to count re-measured pairs.",
+      "**Costanzo 2021**: repeat measurements of many pairs (113 MB spreadsheet, downloaded by you from Dryad). Split in two halves: one is {{heldout|held back}} until after the freeze, the other is never read.",
+      "**SGD genome annotation** (downloaded 2026-12-11): where every gene sits on the chromosomes. Used to merge overlapping and neighbouring genes into one {{locus}}.",
+      "**BioGRID 5.0.264**: curated known interactions, used as optional starting points for the search.",
+      "**Gene Ontology (GO) from SGD**: what each gene is known to do, used to label results.",
+      "**yeast-GEM 9.1.1**: a computer model of yeast metabolism, used for one check.",
+      "**Three-gene data** and six **{{channel|evidence channels}}** (protein contacts, complexes, predicted structures) for later releases."],
+ why:"Repeat measurements give an independent test; the genome map stops neighbouring genes faking an interaction; outside knowledge labels what a gene group might do.",
+ where:"Tufts cluster (raw and converted folders); copies of most also on your laptop in the _data folder.",
+ milestone:"Downloaded in M0, M3, M5, M8 and M10.",
+ species:"Yeast.",
+ more:["The neighbouring-gene list is not a published list: it is computed from SGD coordinates (genes at most 200 bases apart). The number of loci changes a lot with this cut-off (4,871 at 200 bases; 5,659 at 100; 2,006 at 500)."],
+ internal:"costanzo2010_pairwise, costanzo2021_reference (identifier columns only), annotation_snapshot, neighbouring_genes, prior_biogrid_file, enrichment_source_dir, yeast_gem_xml",
+ sources:"docs/data_sources.md; release_data/real.yaml"},
+
+{id:"rawgideon", kind:"raw", zone:"cluster", col:0, row:2, icon:"📦",
+ title:"GIDEON's published results",
+ text:"The earlier method's code and output: its cleaned interaction network and its 3,215 {{bpm|gene-group pairs (BPMs)}}.",
+ in:"Nothing: published by GIDEON's authors.",
+ out:["GIDEON's interaction network (156,428 gene pairs it kept), its gene list (4,459 genes), its 3,215 BPMs and its report.",
+      "GIDEON's three code files (ported, not run as-is)."],
+ why:"So NeoDig can rebuild GIDEON exactly, and test each of GIDEON's results on data GIDEON never had.",
+ where:"Tufts cluster (Zenodo copy); code also on your laptop.",
+ milestone:"Read in M0; used in M1, M3, M5 and the final comparison.",
+ species:"Yeast.",
+ more:["GIDEON = Garcia JJ, Yu KM, Freudenreich CH, Cowen LJ (2026), Bioinformatics. Code and data on Zenodo (record 20130057), MIT licence.",
+       "GIDEON looks, one gene at a time, for two groups of exactly 25 genes with many negative interactions between them, solved with a commercial optimiser (Gurobi)."],
+ internal:"gideon_zenodo: interaction_network_DI_rsd2.gi, nonessential_genes.txt, GIDEON_DiWeights_RSD2_iw0.015.bpm",
+ sources:"F01_how_gideon_works.md; docs/data_sources.md"},
+
+/* ===== PREPARING ===== */
+{id:"prep", kind:"step", zone:"cluster", col:1, row:0.5, icon:"🧹",
+ title:"Preparing the data",
+ text:"Reads every file into one clean format, merges neighbouring genes, counts what was measured, measures the noise, and splits every value into five {{fold|shares}}.",
+ in:"The raw yeast files and the genome annotation.",
+ out:["Clean tables (20.3 million records, 4,871 loci).",
+      "A noise model: how much each kind of measurement scatters by chance.",
+      "Every measured value split into five independent parts ({{fold|folds}}), plus the held-back test material."],
+ why:"Everything later depends on clean, counted data and on an honest split between data for searching and data for testing.",
+ time:"About 50 minutes for the whole chain on 8 cores (reading the files alone: 17 minutes and 42 GB of memory; the count: 20 minutes).",
+ where:"Tufts cluster.",
+ milestone:"M0 (built 2026-12-10; real data fixes in M3).",
+ species:"Yeast. The human data sets go through their own version of this step (see the human row).",
+ internal:"M0 chain: ingest, locus, census, split-2021, assign, calibrate, thin (Snakemake target m0)",
+ sources:"M0_report.md; M3_report.md §5.4; M4_report.md §5.2; docs/data_sources.md",
+ inside:{nodes:[
+  {id:"p_ingest",kind:"step",col:0,row:0,title:"Read and clean the files",text:"Reads the four pairwise files and the strain spreadsheet, checks every gene name, removes exact duplicate rows.",
+   in:"Costanzo 2016 files, strain spreadsheet, genome annotation.",out:"Clean tables: 20,293,042 records, 10,742 strains, 18,010 single-mutant values (412,570 rows of suppressor strains left out).",
+   why:"One checked starting table; if any row goes missing, the counts stop matching and the step fails loudly.",time:"17 minutes, 42 GB memory, 4 cores.",milestone:"M0 (fixed for the real files in M3).",internal:"crosscheck ingest (task M0.03; adapter yeast_array)",sources:"docs/data_sources.md"},
+  {id:"p_locus",kind:"step",col:1,row:0,title:"Merge neighbouring genes into loci",text:"Genes that overlap or sit very close together are joined into one {{locus}}; genes near the selection markers are flagged.",
+   in:"Clean tables, genome annotation, neighbouring-gene list.",out:"A locus table: 4,871 loci.",
+   why:"Deleting one gene can disturb its neighbour, which would fake an interaction. A gene group must never hold one locus on both sides.",time:"[[unclear]] on its own (part of the 50-minute chain).",milestone:"M0.",internal:"crosscheck locus (M0.05)",sources:"M0_report.md M0.05; docs/data_sources.md"},
+  {id:"p_census",kind:"step",col:2,row:0,title:"Count what was measured (census)",text:"Counts gene pairs measured in both directions, exact copies, repeats in 2010 and 2021, and gaps; then picks how to split the data.",
+   in:"Clean tables, loci, Costanzo 2010, Costanzo 2021 (gene names only).",out:"The {{census}} and its outcome. Real data gave outcome A: 3.5 million pairs measured both ways, only 0.19% exact copies, so those pairs can be used to measure the noise.",
+   why:"How the noise is measured and how the data are split depends on what the data actually contain.",time:"20 minutes on 4 cores.",milestone:"M0.",internal:"crosscheck census (M0.06), outcome A/B/C",sources:"docs/data_sources.md; M3_report.md §5.4"},
+  {id:"p_split21",kind:"vault",col:2,row:1,title:"Set aside half of the 2021 repeats",text:"Splits the 2021 repeat measurements into an open half (read once, after the freeze) and an unread half (never read).",
+   in:"Gene names of the 2021 file only (no values are read).",out:"Two lists of pairs.",why:"Independent repeat measurements are the fairest test there is, so they must stay untouched until the end.",time:"[[unclear]] (part of the chain).",milestone:"M0.",internal:"crosscheck split-2021 (M0.07)",sources:"M0_report.md M0.07; docs/data_sources.md"},
+  {id:"p_assign",kind:"step",col:3,row:0,title:"Give every pair its role",text:"Decides, by a fixed random code, which pairs are used to measure noise and which test side each pair belongs to.",
+   in:"Census outcome, list of measured pairs (no growth values read).",out:"A role table for every pair.",why:"Roles are decided before any result is seen, so nothing can be chosen to look good.",time:"[[unclear]].",milestone:"M0.",internal:"crosscheck assign (M0.09); calibration sample K (halves Ka, Kb); Tier R lane",sources:"M0_report.md M0.09"},
+  {id:"p_calib",kind:"check",col:4,row:0,title:"Measure the noise",text:"Uses pairs measured in both directions to learn how much each kind of measurement scatters by chance ({{noise|noise calibration}}).",
+   in:"Pairs measured both ways (the calibration sample).",out:"A noise model per group of similar measurements, and pass/fail checks.",why:"A real effect can only be told from chance once the chance scatter is known.",time:"[[unclear]] (part of the chain). The checks passed on the real data.",milestone:"M0.",internal:"crosscheck calibrate (M0.13); K gates; thinning diagnostic",sources:"M0_report.md M0.13; M3_report.md §1"},
+  {id:"p_thin",kind:"step",col:5,row:0,title:"Split every value into five parts",text:"{{thinning|Data thinning}}: each measured value is split into five random parts that add back up to it, one part per {{fold}}.",
+   in:"Pooled measurements and the noise model.",out:"Five fold files; two 'sides' for the extra test that uses pairs measured both ways (Tier R).",
+   why:"The search can use four parts and the fifth stays an honest test, without the test being reused.",time:"[[unclear]] (part of the chain).",milestone:"M0.",internal:"crosscheck thin --singles / --pairs (M0.12, M0.14)",sources:"M0_report.md M0.11-M0.14"},
+  {id:"p_gideon",kind:"compare",col:3,row:1,title:"Rebuild GIDEON's network",text:"Redoes GIDEON's cleaning and weighting from the raw data and checks the result matches GIDEON's published network.",
+   in:"Costanzo 2016 raw files, GIDEON's released network.",out:"A pass/fail check (it passed on the real data).",why:"So any difference between GIDEON and NeoDig comes from the method, not from different inputs.",time:"[[unclear]].",milestone:"M0.",internal:"crosscheck gideon-reconstruct (M0.15)",sources:"M0_report.md M0.15; M2_report.md §5.3"}
+ ],
+ edges:[
+  {from:"p_ingest",to:"p_locus",label:"clean records"},
+  {from:"p_locus",to:"p_census",label:"loci"},
+  {from:"p_census",to:"p_assign",label:"census outcome A"},
+  {from:"p_census",to:"p_split21",label:"2021 pair names"},
+  {from:"p_assign",to:"p_calib",label:"calibration pairs"},
+  {from:"p_calib",to:"p_thin",label:"noise model"},
+  {from:"p_ingest",to:"p_gideon",label:"raw values"}
+ ],
+ entry:{"*":"p_ingest","rawgideon":"p_gideon"}, exit:{"*":"p_thin"}}},
+
+/* ===== HELD-BACK DATA ===== */
+{id:"vault", kind:"vault", zone:"cluster", col:2, row:1.62, w:740, dx:225, icon:"🔐",
+ title:"Held-back test data (locked away)",
+ text:"Data the search never sees: one of the five {{fold|folds}} each time, one side of the pairs measured both ways, and the open half of the 2021 repeats. Read once, after the freeze.",
+ in:"Made by the preparing step.",
+ out:["Five test folds (one per {{rotation}}).",
+      "Two 'Tier R' sides: for pairs measured in both directions, one direction is searched, the other tested.",
+      "The open half of Costanzo 2021 (independent repeat measurements).",
+      "The unread half of Costanzo 2021 is never read by any run."],
+ why:"A result can look strong just because the search was fitted to that same data. Testing on data the search never touched shows whether the result is real. Automatic checks of the workflow prove that no step before the freeze can read this data.",
+ where:"Tufts cluster.",
+ milestone:"Made in M0; read in M6 (the final run).",
+ species:"Yeast here. Each human data set keeps its own held-back folds.",
+ more:["Every reading is written to a log before it happens, and a second reading of the same data is refused."],
+ internal:"test fold T_r per rotation r1-r5; Tier R sides 1-2; Costanzo 2021 open half / unread half; lineage checks (M0.02)",
+ sources:"M0_report.md M0.02, M0.07, M0.14; docs/data_sources.md"},
+
+/* ===== SCORING ===== */
+{id:"score", kind:"step", zone:"cluster", col:2, row:0.5, icon:"🧮",
+ title:"Scoring every gene pair",
+ text:"For each pair, predicts how well the double mutant should grow, compares it with what was measured, and turns the gap into an {{evidence|evidence score}}.",
+ in:"The four search folds of each rotation (never the test fold), and the noise model.",
+ out:["An evidence table for every pair: how many noise units worse (or better) than expected it grew.",
+      "One table per {{rotation}} and per data share; separate tables for the main map and for the {{essential|essential-gene}} map."],
+ why:"Raw growth numbers mix real interactions with each gene's general sickness. Removing the expected part and the {{hub}} effect leaves the interaction.",
+ time:"About 6 hours for all rotations (4 cores, up to 150 GB memory); one data share takes about 42 minutes.",
+ where:"Tufts cluster.",
+ milestone:"M1 (built 2026-12-10; first real run in M4).",
+ species:"Yeast (main map of non-essential genes, plus a map where each weakened essential-gene strain is its own point). Human data sets use the same idea.",
+ internal:"crosscheck score / linkage / evidence / pool-search / derive (M1.02-M1.06); evidence matrix E, E_search",
+ sources:"M1_report.md; M3_report.md §1, §5.4; M4_report.md §5.2",
+ inside:{nodes:[
+  {id:"s_fit",kind:"step",col:0,row:0,title:"Predict the expected growth",text:"For each gene, fits a robust straight line: how its double mutants usually grow, given the partner's single-mutant growth.",
+   in:"Single- and double-mutant growth of the search folds.",out:"Expected growth for every pair.",why:"An interaction is the gap between measured and expected growth, so the expectation must be good.",time:"[[unclear]] on its own.",milestone:"M1.",internal:"repeated-median kernel (M1.01), score_fit",sources:"M1_report.md M1.01-M1.02"},
+  {id:"s_z",kind:"step",col:1,row:0,title:"Turn the gap into noise units",text:"Gap between measured and expected growth, divided by its uncertainty.",
+   in:"Expected and measured growth, noise model.",out:"A standardised score per pair (rotation 1: 8.4 million values).",why:"So a gap of a given size means the same thing for a noisy and a precise measurement.",time:"About 42 minutes for one data share (4 cores, 35 GB).",milestone:"M1.",internal:"crosscheck score --rotation r --set D|S (z = residual / SE)",sources:"M3_report.md §1, §5.4"},
+  {id:"s_link",kind:"step",col:2,row:0,title:"Correct for linked genes",text:"Genes close on a chromosome are inherited together, which inflates their scores. Such pairs are flagged and their uncertainty widened.",
+   in:"Scores and gene positions.",out:"Corrected uncertainties.",why:"Linkage would otherwise create fake interactions between neighbours.",time:"[[unclear]].",milestone:"M1.",internal:"crosscheck linkage (M1.03)",sources:"M1_report.md M1.03"},
+  {id:"s_hub",kind:"step",col:3,row:0,title:"Remove the hub effect",text:"Subtracts each gene's general tendency to look sick with everyone ({{hub}}), then stores the evidence compactly.",
+   in:"Corrected scores.",out:"The evidence table (positive = worse than expected).",why:"A sick gene would otherwise join every group.",time:"[[unclear]].",milestone:"M1 (other hub forms added in M3).",internal:"crosscheck evidence (M1.04, hub form H1); matrix E",sources:"M1_report.md M1.04"},
+  {id:"s_pool",kind:"step",col:4,row:0,title:"Pool the four search shares",text:"Combines the four search folds of a rotation into the one table the search reads.",
+   in:"Evidence of the discovery and screen shares.",out:"The search table of each rotation.",why:"The search uses all the information it is allowed to see.",time:"[[unclear]].",milestone:"M1.",internal:"crosscheck pool-search (M1.05); E_search",sources:"M1_report.md M1.05"},
+  {id:"s_derive",kind:"step",col:4,row:1,title:"Other kinds of signal",text:"Also builds tables for positive (helping) interactions, one-way suppression, and sparse strong signals.",
+   in:"Evidence table.",out:"Extra tables used by the other searches ('streams').",why:"Not every biological relationship looks like 'worse together'.",time:"[[unclear]].",milestone:"M1.",internal:"crosscheck derive (M1.06): P, U, H matrices",sources:"M1_report.md M1.06"},
+  {id:"s_sim",kind:"check",col:1,row:1,title:"Check the scorer on simulated data",text:"Simulates data with a known noise level and checks the scorer gets it back within 10%.",
+   in:"Simulated data.",out:"Pass: 4 of 4 within 10%.",why:"Proves the scorer is not biased before trusting it on real data.",time:"38 minutes.",milestone:"M1.",internal:"crosscheck noise-sim (M1.07)",sources:"M2_report.md §5.4"}
+ ],
+ edges:[
+  {from:"s_fit",to:"s_z",label:"expected growth"},
+  {from:"s_z",to:"s_link",label:"scores"},
+  {from:"s_link",to:"s_hub",label:"corrected scores"},
+  {from:"s_hub",to:"s_pool",label:"evidence"},
+  {from:"s_hub",to:"s_derive",label:"evidence"}
+ ],
+ entry:{"*":"s_fit"}, exit:{"*":"s_pool"}}},
+
+/* ===== SEARCHING ===== */
+{id:"search", kind:"step", zone:"cluster", col:3, row:0.5, icon:"🔎",
+ title:"Searching for gene groups",
+ text:"Looks for pairs of gene groups with many 'worse together' interactions between them ({{block|blocks}}), and gives every gene its best answer.",
+ in:"The evidence tables of each rotation.",
+ out:["About 5,400 – 5,800 candidate blocks per rotation, reduced to a list of main blocks.",
+      "A {{geneanswer|gene answer}} for every one of the 3,812 loci.",
+      "Extra lists from other kinds of search (helping interactions, essential genes, predicted pairs, and more)."],
+ why:"This is the heart of the method. Unlike GIDEON, group sizes are free (not fixed at 25 + 25) and each gene must earn its place by paying a {{price}}.",
+ time:"About 12 minutes per rotation after a speed-up (the first rotation took 2 hours on 16 cores before it). Gene answers: about 1.8 hours per rotation at first, about 10 minutes after a later speed-up.",
+ where:"Tufts cluster.",
+ milestone:"M2 (engine), M3 and M5 (extra searches), Rust speed-up (2026-12-14).",
+ species:"Yeast; the same engine runs on each human data set.",
+ internal:"crosscheck search / select / gene / facts / exact / prove; crosscheck-verify; 13 streams",
+ sources:"M2_report.md; M5_report.md §4.1-4.2; RELEASE_PLAN.md §2",
+ inside:{nodes:[
+  {id:"q_seed",kind:"step",col:0,row:0,title:"Propose, screen, fix",text:"Three stages: propose groups cheaply on three shares, screen them on the fourth, then fix them at full {{price|prices}} on all four.",
+   in:"Search tables of one rotation.",out:"Candidate blocks (rotation 1: 5,543).",why:"Cheap proposals cast a wide net; the screen and the full-price fix keep only groups that hold up.",time:"About 11 – 13 minutes per rotation (after the speed-up).",milestone:"M2.",internal:"crosscheck search (M2.04: propose E_D, screen E_S, fix E_search); ASCEND / BEST_SIDE (M2.01)",sources:"M2_report.md; M5_report.md §4.2"},
+  {id:"q_close",kind:"check",col:1,row:0,title:"Can a small change improve it?",text:"Checks that no change of one or two genes would make a block better, and splits blocks that fall apart.",
+   in:"Candidate blocks.",out:"Blocks that are stable to small changes.",why:"A good result should be a local best, not a lucky snapshot.",time:"0.2 s per block after a shortcut.",milestone:"M2.",internal:"CLOSE, connectedness (M2.03); proof tags H2 / H3",sources:"M2_report.md M2.03; M5_report.md §3"},
+  {id:"q_select",kind:"step",col:2,row:0,title:"Keep the main blocks",text:"Many candidates overlap. Keeps the ones that each explain new interactions ('primaries'); the rest are noted as variants.",
+   in:"Stable blocks.",out:"The list of main blocks, later locked at the freeze.",why:"One biological signal should be reported once, not fifty times.",time:"[[unclear]].",milestone:"M2.",internal:"crosscheck select (M2.05); frozen list FB",sources:"M2_report.md M2.05"},
+  {id:"q_gene",kind:"step",col:2,row:1,title:"An answer for every gene",text:"For each gene: the best block it belongs to, at full price or, failing that, at a lower one.",
+   in:"Search tables.",out:"3,812 of 3,812 loci answered per rotation.",why:"GIDEON gives every gene an answer; NeoDig keeps that (and labels how strong each answer is).",time:"About 1.8 hours per rotation at first; about 10 minutes at 16 workers after a speed-up.",milestone:"M2 (M5 for the full gene list).",internal:"crosscheck gene (M2.11); frozen list FG",sources:"M5_report.md §4.2; RELEASE_PLAN.md §2"},
+  {id:"q_streams",kind:"step",col:1,row:1,title:"Other kinds of search ('streams')",text:"The same engine run on other signals: helping interactions, one-way suppression, sparse strong signals, the essential-gene map, predicted missing pairs, known interactions as seeds.",
+   in:"The extra tables from scoring.",out:"Extra result lists, each tested as its own {{family}}.",why:"Different biology shows up in different signals.",time:"[[unclear]] per stream; the final run plans one job per stream.",milestone:"M3 and M5.",internal:"13 streams; families FS, FH, FA, FB-E, FM, FU, FI, FR, FD, FN …",sources:"M5_report.md §3; RELEASE_PLAN.md"},
+  {id:"q_exact",kind:"check",col:3,row:0,title:"Exactness checks",text:"Lists all small blocks completely and tries to prove found blocks are the best in their region ({{exact|exactness}}).",
+   in:"Main blocks, search tables.",out:"Proof labels. On the real data the lists stopped incomplete at their time budget and the prover closed no region.",why:"To say not just 'good' but 'best possible here'.",time:"Budget of 1 core-hour per rotation for the lists; 60 s per proof attempt.",milestone:"M2 (sped up in Rust).",internal:"crosscheck exact (M2.13), prove (M2.14), facts (M2.12)",sources:"M5_report.md §4.2; REAL_report.md §4"},
+  {id:"q_verify",kind:"check",col:4,row:0,title:"Independent re-check",text:"A separate program, sharing no code, recomputes every block's score from the files.",
+   in:"Block lists and tables.",out:"Pass/fail per block (all rotations passed).",why:"Catches bugs in the main program.",time:"[[unclear]].",milestone:"M2.",internal:"crosscheck-verify (M2.07)",sources:"M2_report.md M2.07; REAL_report.md §3"}
+ ],
+ edges:[
+  {from:"q_seed",to:"q_close",label:"candidates"},
+  {from:"q_close",to:"q_select",label:"stable blocks"},
+  {from:"q_select",to:"q_exact",label:"main blocks"},
+  {from:"q_exact",to:"q_verify",label:"blocks + proofs"}
+ ],
+ entry:{"*":"q_seed"}, exit:{"*":"q_verify"}}},
+
+/* ===== CHECKING ON FAKE DATA ===== */
+{id:"nulls", kind:"check", zone:"cluster", col:4, row:0.5, icon:"🧪",
+ title:"Checking the method on fake data",
+ text:"Runs the whole search on {{null|made-up data with no real groups}} and on data with {{plant|planted groups}}, to learn how often it is fooled and what it can find.",
+ in:"The real data's design and noise (but not its real groups).",
+ out:["How many groups appear by pure chance, per group size: the comparison needed to {{calibration|calibrate}} the final test.",
+      "Which planted groups are found, by size and strength.",
+      "Pass/fail {{gate|gates}} that must hold before the freeze."],
+ why:"A search on 3,800 genes will always find something. Fake data shows how strong a result must be before it means anything.",
+ time:"One fake table took 5 hours and 18 GB; the final run used 83 to over 100 of them.",
+ where:"Tufts cluster.",
+ milestone:"M3 (fake data, planted groups), M4 (gates and calibration), READY run (2026-12-14/15, real-size tables).",
+ species:"Yeast; each human data set gets 20 fake tables of its own.",
+ more:["On the real data two gates (G2, G7) failed: the fake data scatter a little less than the real data. You accepted both as stated limitations.",
+       "In the final run a problem was found in the fake data: every fake table contained the same large group, linked to the selection-marker regions of chromosomes V and XIV. It was removed after the first reading (see 'Reading the held-back data')."],
+ internal:"null family C (M2.09, M3.03-M3.04), plants (M3.05, M3.12), tail prices (M2.10), gates G1-G7 (M4), readiness --purpose freeze",
+ sources:"M3_report.md; M4_report.md; REAL_report.md; CORRECTION_C1.md; STATE.md",
+ inside:{nodes:[
+  {id:"n_null",kind:"step",col:0,row:0,title:"Make fake data with no real groups",text:"Builds {{null|null tables}}: same genes, same design, same noise, but no real interactions.",
+   in:"The real design and noise model.",out:"Fake tables (20 per group in the plan; 83 used for the yeast comparison).",why:"The yardstick for 'found by chance'.",time:"5 hours, 1 core, 18 GB for one table.",milestone:"M2 / M3.",internal:"crosscheck nulls (M2.09), null family C",sources:"M5_report.md §4.2"},
+  {id:"n_pass",kind:"step",col:1,row:0,title:"Search the fake data",text:"Runs the full search on each fake table and records every group it finds.",
+   in:"Fake tables.",out:"The chance-findings sample used to calibrate the real test.",why:"Any group found here is a false alarm by definition.",time:"[[unclear]] per table.",milestone:"M3.",internal:"null passes, p_null / q_null (M3.04); selection-null sample",sources:"M3_report.md M3.04"},
+  {id:"n_price",kind:"step",col:1,row:1,title:"Set the prices",text:"Uses the fake data's extremes to set the {{price|prices}}, so a tiny group appears by chance only about once in a trillion tries.",
+   in:"Fake-data evidence.",out:"Prices (the same on every rotation).",why:"Prices that are too low let in chance groups; too high and real ones are missed.",time:"[[unclear]].",milestone:"M2.",internal:"crosscheck tail-fit (M2.10): lambda 1.25, eta 3.5, kappa 3.0",sources:"M2_report.md M2.10; REAL_report.md §3"},
+  {id:"n_plant",kind:"check",col:0,row:1,title:"Hide known groups and look for them",text:"{{plant|Planted modules}} of many sizes and strengths are hidden in fake data.",
+   in:"Fake tables.",out:"A map of what the search can and cannot detect.",why:"Shows the method's blind spots.",time:"[[unclear]].",milestone:"M3.",internal:"plant bench (M3.05), detection-limit map (M3.12)",sources:"M3_report.md"},
+  {id:"n_stab",kind:"check",col:2,row:1,title:"Stress tests",text:"Hides parts of the data, or uses a different search, to see whether blocks come back.",
+   in:"Real search tables.",out:"On real data, blocks were found to be unstable: hiding 10% of the data brought back 27% of them.",why:"A real biological group should not vanish when a little data is removed.",time:"[[unclear]].",milestone:"M3.",internal:"masking M3.14, tabu audit M3.16",sources:"REAL_report.md §4"},
+  {id:"n_gates",kind:"check",col:2,row:0,title:"Gates and the readiness check",text:"Pass/fail {{gate|gates}} on the calibration; then one check that every list and input needed for the freeze exists.",
+   in:"Fake-data results, all frozen lists.",out:"'Ready' (reached 2026-12-15 00:41), with two gates accepted as failed limitations.",why:"The freeze is one-way, so everything must be in place first.",time:"Seconds to minutes.",milestone:"M4; READY run.",internal:"gates G1-G7; crosscheck readiness --purpose freeze",sources:"REAL_report.md §1; RELEASE_PROGRESS.md"}
+ ],
+ edges:[
+  {from:"n_null",to:"n_pass",label:"fake tables"},
+  {from:"n_null",to:"n_plant",label:"fake tables"},
+  {from:"n_null",to:"n_price",label:"chance extremes"},
+  {from:"n_pass",to:"n_gates",label:"chance findings"}
+ ],
+ entry:{"*":"n_null"}, exit:{"*":"n_gates"}}}
+);
+
+MAPDATA.edges.push(
+ {from:"raw2016",to:"prep",label:"20 million growth measurements"},
+ {from:"rawsupport",to:"prep",label:"genome map, repeat data"},
+ {from:"prep",to:"score",label:"four search shares per rotation"},
+ {from:"prep",to:"vault",label:"test shares locked away",vertical:true},
+ {from:"score",to:"search",label:"evidence for every pair"},
+ {from:"search",to:"nulls",label:"the same search, on fake data"},
+ {from:"rawgideon",to:"prep",label:"GIDEON's network, to rebuild",dashed:true}
+);
+
+/* ---------------- YEAST ROW: the freeze, the test, the results; HUMAN ROW; storage and website ---------------- */
+MAPDATA.nodes.push(
+
+/* ===== FREEZE ===== */
+{id:"freeze", kind:"freeze", zone:"cluster", col:5, row:0, icon:"🔒",
+ title:"The freeze",
+ text:"Every candidate list and every setting is locked and given one {{hash|fingerprint}}. Nothing may change after this.",
+ in:["Every list of candidate results from every kind of search, on every rotation.",
+     "Every setting, the list of allowed test readings, and every pass/fail rule."],
+ out:"One locked record (the manifest) with one fingerprint. Every later test must quote it.",
+ why:"If settings could still change after the test data were seen, one could keep adjusting until something passes. Locking first makes the test honest.",
+ time:"Minutes (the freeze itself well under a minute). It ran once, on 2026-12-15 at about 01:00 EST, after your green light.",
+ where:"Tufts cluster, from one fixed copy of the code.",
+ milestone:"Built in M4 and M6; run in the final run.",
+ species:"Yeast here. Each human data set has its own freeze (all done right after the yeast one).",
+ more:["Before the freeze, a check confirmed that nothing had read the test folds or the unread half of the 2021 data.",
+       "One later kind of result (the 'prior mode' of release 2.2) is frozen separately, after release 2.0, and labelled as such."],
+ internal:"crosscheck freeze --manifest (M4.07, job J2 m6_j2_freeze, Slurm 8322122); code snapshot code_d5d66eb; manifest 0af7d4e5…; rule R-14",
+ sources:"RELEASE_PROGRESS.md (01:20 update); FINALCHECK.md; M6_brief.md",
+ inside:{nodes:[
+  {id:"f_check",kind:"check",col:0,row:0,title:"Pre-freeze checklist",text:"Confirms every list and input exists and that the held-back data are untouched.",in:"All lists, settings, logs.",out:"'Ready' (2026-12-15 00:41).",why:"The freeze is one-way.",time:"Seconds to minutes.",milestone:"M5 / M6.",internal:"checklist --phase pre_freeze; readiness --purpose freeze (S0)",sources:"RELEASE_PLAN.md; RELEASE_PROGRESS.md"},
+  {id:"f_cmp",kind:"compare",col:0,row:1,title:"Equal-length comparison lists",text:"For NeoDig, a GIDEON-style search, GIDEON as published and two rival methods: the top 100 and 500 results, filtered the same way.",in:"Each method's results per rotation.",out:"Comparison lists, locked with the rest.",why:"A fair head-to-head comparison needs lists fixed before testing.",time:"Well under a minute per rotation.",milestone:"M6.",internal:"M6.01, job J1",sources:"M6_brief.md; release_jobs.tsv"},
+  {id:"f_lock",kind:"freeze",col:1,row:0.5,title:"Lock and fingerprint",text:"Writes the manifest: every list, setting and gate state, with one fingerprint.",in:"Everything above.",out:"The manifest and its fingerprint.",why:"Proof of what was decided before testing.",time:"Under a minute.",milestone:"M4 / M6.",internal:"m6_j2_freeze",sources:"RELEASE_PROGRESS.md"},
+  {id:"f_post",kind:"check",col:2,row:0.5,title:"After-freeze check",text:"Confirms the lock is complete before any test data is opened.",in:"The manifest.",out:"Go for the readings.",why:"A last safety check.",time:"Under a minute.",milestone:"M6.",internal:"checklist --phase post_freeze (J2b)",sources:"release_jobs.tsv"}
+ ],
+ edges:[{from:"f_check",to:"f_lock",label:"ready"},{from:"f_cmp",to:"f_lock",label:"comparison lists"},{from:"f_lock",to:"f_post",label:"manifest"}],
+ entry:{"*":"f_check"}, exit:{"*":"f_post"}}},
+
+/* ===== READING ===== */
+{id:"reading", kind:"check", zone:"cluster", col:5, row:1.05, icon:"📖",
+ title:"Reading the held-back data, once",
+ text:"Each locked result is tested on data the search never saw. Each test is done once and logged. The evidence is then combined, keeping the {{fdr|false discovery rate}} under control.",
+ in:["The locked lists and the fingerprint.",
+     "The held-back data: five test folds, two Tier R sides, the open half of Costanzo 2021.",
+     "The chance-findings sample from the fake data."],
+ out:["A test result and an {{evalue|e-value}} for every locked result.",
+      "Which results are **confirmed**, per {{family}} (using {{ebh|e-BH}} at a 5% false discovery rate).",
+      "Latest yeast numbers (2026-12-15, 12:40): 140 of 224 main gene-group pairs confirmed; 67 of 4,159 per-gene answers confirmed."],
+ why:"This is the honest test. Only results that hold up on unseen data earn the label 'confirmed'.",
+ time:"About 23 – 26 minutes per test fold (1 core, about 33 GB); about 11 minutes per Tier R side; under a minute for the 2021 open half; combining 1 – 2 minutes.",
+ where:"Tufts cluster.",
+ milestone:"Built in M4 and M6; run 2026-12-15.",
+ species:"Yeast here. Each human data set has its own readings.",
+ more:["**What happened in the final run.** The first combine confirmed nothing, even though the held-back scores were strong. The cause was in the fake-data comparison: every fake table contained the same large group (linked to the selection-marker regions of chromosomes V and XIV), which drowned out every real result.",
+       "That group was removed by a rule that looks only at the fake data, and the comparison was rebuilt. No held-back data was read again; the stored test results were re-scored. Result: 140 of 224 main pairs and 67 of 4,159 gene answers confirmed.",
+       "Honest caveat (from the project's own correction note): this fix was made after the first reading, on your instruction, so the confirmation rule is not exactly the one fixed at the freeze. The first reading is kept for the record.",
+       "Only three families have a fake-data comparison (main pairs, essential-gene pairs, per-gene answers). All other kinds of result ship as 'not confirmed: no comparison sample'."],
+ internal:"confirm (M4.01; jobs J3 folds, J4 Tier R sides, J5 open half), combine (M4.03, J6), labels; selection-null (conformal) e-values; Correction C1",
+ sources:"CORRECTION_C1.md; RELEASE_PROGRESS.md; release_jobs.tsv",
+ inside:{nodes:[
+  {id:"r_fold",kind:"check",col:0,row:0,title:"Five test-fold readings",text:"Each rotation's locked lists are scored on its own held-back fold. Logged before reading; a second reading is refused.",in:"Locked lists, one test fold.",out:"Test results per rotation.",why:"The core honest test.",time:"23 – 26 minutes each, about 33 GB.",milestone:"M4 / M6.",internal:"confirm --rotation r (J3)",sources:"release_jobs.tsv",more:["The first try at fold 1 crashed 16 minutes in (a bug with essential-gene strain names); no statistic was seen. You approved a fix and a re-make on 2026-12-15 at 09:45."]},
+  {id:"r_tier",kind:"check",col:0,row:1,title:"Tier R side readings",text:"For pairs measured in both directions: blocks found with one direction are tested on the other.",in:"Locked lists, one side.",out:"A model-free repeat check.",why:"A second, independent kind of test.",time:"About 11 minutes per side.",milestone:"M6.",internal:"J4 (two sides)",sources:"release_jobs.tsv"},
+  {id:"r_2021",kind:"check",col:0,row:2,title:"2021 open-half reading",text:"The open half of the 2021 repeat measurements is read once to re-test blocks.",in:"Locked lists, 2021 open half.",out:"Agreement with independent repeats.",why:"Repeats from a later experiment are the most independent test available.",time:"Under a minute.",milestone:"M6.",internal:"retest-2021 (J5)",sources:"release_jobs.tsv"},
+  {id:"r_null",kind:"step",col:1,row:3,title:"Chance-findings comparison",text:"What the same search finds on fake data, used to judge whether a real test score is surprising.",in:"Fake-data searches.",out:"A comparison sample (main pairs: 430 rows after the fix).",why:"Turns a test score into an honest measure of evidence.",time:"[[unclear]].",milestone:"Release run.",internal:"selection null rel_selnull_yeast",sources:"CORRECTION_C1.md"},
+  {id:"r_comb",kind:"step",col:2,row:1,title:"Combine and control false discoveries",text:"Turns each test into an {{evalue|e-value}}, combines the five rotations, and applies {{ebh|e-BH}} per {{family}}.",in:"All test results and the comparison sample.",out:"Confirmed / not confirmed for each result, with an {{layer|evidence layer}}.",why:"Keeps the share of false 'confirmed' claims at about 5% or below.",time:"1 – 2 minutes.",milestone:"M4 / M6.",internal:"combine (J6), labels, gate G8",sources:"release_jobs.tsv"},
+  {id:"r_fix",kind:"check",col:3,row:1,title:"Correction of the comparison",text:"Removes one fake group that recurred in every fake table, then re-scores the stored tests (no new reading).",in:"Fake tables, stored test results.",out:"140 of 224 main pairs and 67 of 4,159 gene answers confirmed.",why:"The recurring group was a property of how the fake data were made, not chance.",time:"[[unclear]].",milestone:"Final run, 2026-12-15.",internal:"Correction C1",sources:"CORRECTION_C1.md",more:["Made after the first reading, on your instruction. The first reading is kept."]}
+ ],
+ edges:[{from:"r_fold",to:"r_comb",label:"test scores"},{from:"r_tier",to:"r_comb",label:"repeat check"},{from:"r_2021",to:"r_comb",label:"re-test"},{from:"r_null",to:"r_comb",label:"chance yardstick"},{from:"r_comb",to:"r_fix",label:"first result: 0 confirmed"}],
+ entry:{"*":"r_fold","vault":"r_fold","freeze":"r_fold","nulls":"r_null"}, exit:{"*":"r_fix"}}},
+
+/* ===== RELEASE 2.0 ===== */
+{id:"rel20", kind:"result", zone:"cluster", col:6, row:0, icon:"📗",
+ title:"Release 2.0: the yeast results",
+ text:"After the test, the search is run once more on all the data to make the final {{catalogue}}, an answer card for every gene, and a report. Each result carries its {{layer|evidence label}}.",
+ in:"All folds together (allowed only after the freeze), the test results, the locked lists.",
+ out:["The catalogue of gene-group pairs, with members, scores and labels.",
+      "A {{geneanswer|gene answer}} for every gene, predicted missing pairs, proof labels.",
+      "A verdict for each of GIDEON's 3,215 results.",
+      "An HTML report and one fingerprinted bundle ('yeast-2026.1')."],
+ why:"Users want one best map. The all-data catalogue is that map, while the rotation tests remain the honest evidence. All-data results are stamped 'seen-test'.",
+ time:"Planned about 7.5 – 8 hours from the freeze to the end of 2.0; most single steps took minutes in the real run (the full-data scoring about 15 minutes, the GIDEON-style all-data search 14 minutes, the five-column export about 2 hours).",
+ where:"Tufts cluster; a copy of the bundle is on your laptop for the website.",
+ milestone:"M6 (built 2026-12-13); run 2026-12-15.",
+ species:"Yeast.",
+ more:["The planned clean re-run from scratch (to prove it reproduces) was cancelled for disk space; it is a stated limitation."],
+ internal:"M6 jobs J7-J30: E_all (J7), streams (J8, J9), gene answers / catalogue (J10), dictionary (J11), GC-all (J13, J14), calibrators (J16-J18), exactness (J19-J24), audit (J25), report (J26), annotation (J27), bundle (J28), archive (J29), superset (J30)",
+ sources:"M6_report.md; M6_brief.md; release_jobs.tsv; RELEASE_PROGRESS.md",
+ inside:{nodes:[
+  {id:"a_eall",kind:"step",col:0,row:0,title:"Score all the data together",text:"Builds the evidence table from all five folds at once.",in:"All folds (needs the freeze fingerprint).",out:"The all-data evidence table (main and essential maps).",why:"The strongest single picture for the final catalogue.",time:"About 15 minutes (17 cores, 57 GB) for the main map.",milestone:"M6.",internal:"J7 E_all",sources:"release_jobs.tsv"},
+  {id:"a_search",kind:"step",col:1,row:0,title:"Search all the data",text:"The main search and nine other kinds of search, once more, on all the data.",in:"All-data evidence.",out:"All-data block lists.",why:"The final catalogue.",time:"Main search about 1.4 minutes; other searches about 6 minutes each (one took 91 minutes).",milestone:"M6.",internal:"J8 stream E, J9 nine streams",sources:"release_jobs.tsv"},
+  {id:"a_cat",kind:"result",col:2,row:0,title:"Catalogue and gene cards",text:"Collects the blocks, gives every gene an answer card, adds near-members ('fringe') and links.",in:"All-data lists, test results.",out:"The catalogue and a card per gene.",why:"What a researcher looks things up in.",time:"Under a minute per part.",milestone:"M6.",internal:"J10 gene answers, fringe, cards, catalogue, links",sources:"release_jobs.tsv"},
+  {id:"a_cal",kind:"check",col:2,row:1,title:"Calibrated confidence",text:"Learns from how the five rotations turned out a calibrated number per result (for example, chance it repeats), and checks it once on the 2021 repeats.",in:"Rotation outcomes, catalogue, 2021 open half.",out:"'SCORED' numbers.",why:"A confidence for each all-data result.",time:"Under a minute each.",milestone:"M6.",internal:"J16-J18 calibrators and transfer",sources:"release_jobs.tsv"},
+  {id:"a_exact",kind:"check",col:3,row:1,title:"Exactness pass",text:"Where affordable, proves blocks are the best possible, and lists every small block exactly.",in:"All-data evidence, catalogue.",out:"Proof labels and exact lists.",why:"Lets the report say 'proven' for some parts.",time:"Largest pieces 1 – 2 hours; most minutes.",milestone:"M6.",internal:"J19-J24",sources:"release_jobs.tsv"},
+  {id:"a_audit",kind:"compare",col:1,row:1,title:"Verdict on each GIDEON result",text:"Each of GIDEON's 3,215 published results is re-scored and tested: holds, not reproduced, or untestable.",in:"GIDEON's results, test folds.",out:"3,215 verdicts.",why:"Tells the lab which published GIDEON results stand up.",time:"Under a minute.",milestone:"M6.",internal:"J25 audit",sources:"release_jobs.tsv",more:["Stamped 'seen-test': GIDEON chose its results using all the data, so the folds are not truly unseen for them."]},
+  {id:"a_gc",kind:"compare",col:1,row:2,title:"GIDEON-style search on all data",text:"GIDEON's own scoring rule, run with NeoDig's open search, written in GIDEON's file formats.",in:"All-data evidence.",out:"GIDEON-format results.",why:"Like-for-like comparison without the commercial optimiser.",time:"About 14 minutes on 32 cores.",milestone:"M5 / M6.",internal:"GC-all (J13, J14)",sources:"release_jobs.tsv"},
+  {id:"a_report",kind:"result",col:4,row:0,title:"Report, bundle, release check",text:"Writes the report, packs one fingerprinted bundle, and checks every promised product exists.",in:"Everything above.",out:"Report, bundle 'yeast-2026.1', and a pass from the {{superset|release check}}.",why:"One complete, checkable package.",time:"Each a few minutes.",milestone:"M6.",internal:"J26 report, J28 bundle, J30 superset",sources:"release_jobs.tsv"}
+ ],
+ edges:[{from:"a_eall",to:"a_search",label:"all-data evidence"},{from:"a_search",to:"a_cat",label:"block lists"},{from:"a_cat",to:"a_cal",label:"catalogue"},{from:"a_cat",to:"a_exact",label:"catalogue"},{from:"a_cat",to:"a_report",label:"catalogue, gene cards"},{from:"a_eall",to:"a_audit",label:"evidence"},{from:"a_eall",to:"a_gc",label:"evidence"}],
+ entry:{"*":"a_eall"}, exit:{"*":"a_report"}}},
+
+/* ===== RELEASES 2.1 and 2.2 ===== */
+{id:"rel2122", kind:"result", zone:"cluster", col:6, row:1.05, icon:"📘",
+ title:"Releases 2.1 and 2.2: extra layers",
+ text:"Adds interpretation and outside evidence on top of 2.0: a guess at the biology of each pair of groups, map views, pair-by-pair calls, and checks against six {{channel|outside data sets}}.",
+ in:"The locked release 2.0 (each step needs its fingerprint).",
+ out:["2.1: family reports, a mechanism label ('two routes', 'hub and clients', 'one process'), map views, a comparison with a standard clustering method.",
+      "2.2: the chance each single pair is real, support from outside evidence (protein binding, complexes, predicted structures, co-expression, co-evolution, gene function), a search that uses known biology as a bonus, and a check that results are not just 'sick genes'."],
+ why:"Outside evidence the map never used is independent support; labels help a reader interpret a block.",
+ time:"2.1 steps took minutes each (the clustering fit 16 minutes). 2.2 was still running at 12:30 on 2026-12-15; its one-time readings were held until the corrected 2.0 result was in.",
+ where:"Tufts cluster.",
+ milestone:"M7 (2.1) and M8 (2.2), built 2026-12-13/14.",
+ species:"Yeast.",
+ more:["Outside data: BioGRID 5.0.264 and Michaelis 2023 (protein binding), Complex Portal (complexes), Humphreys 2021 predicted structures, YeastNet v3 (co-expression, co-evolution), SGD Gene Ontology. Kept on the cluster and your laptop."],
+ internal:"M7 jobs K1-K11 (release21); M8 jobs R8-0 to R8-13 (release_stage), incl. M9.04 fitness dependence; family FP (prior mode)",
+ sources:"M7_report.md; M8_report.md; M6_M10 notes; RELEASE_PROGRESS.md"},
+
+/* ===== GIDEON COMPARISON ===== */
+{id:"compare", kind:"compare", zone:"cluster", col:6, row:2, icon:"⚖️",
+ title:"Comparison with GIDEON",
+ text:"Puts NeoDig and GIDEON side by side on the same data, and tests each of GIDEON's 3,215 published results on held-back data.",
+ in:"GIDEON's published results, the rebuilt GIDEON network, the locked comparison lists, release 2.0.",
+ out:["Which GIDEON results hold, are not reproduced, or cannot be tested.",
+      "Equal-length top lists of NeoDig, a GIDEON-style search, GIDEON as published, and two simpler rival methods.",
+      "What NeoDig adds that GIDEON does not have; cost and run time.",
+      "Six 'one switch off' variants of NeoDig, to see which design choice matters."],
+ why:"NeoDig is GIDEON's successor: it must lose nothing GIDEON gives, and show where it does better or where GIDEON's results do not stand up.",
+ time:"The pieces take minutes each. The written comparison report is the last step of the final run and did not exist yet on 2026-12-15.",
+ where:"Tufts cluster (pieces); the report goes to Google Drive.",
+ milestone:"M0 (rebuild), M3 (GIDEON's own scoring rule, solved exactly on 32 of 32 test genes), M5 (GIDEON-compatible mode, audit), M6 (verdicts), final stage of the release run.",
+ species:"Yeast.",
+ more:["Caution: GIDEON's own runs used a different release of the Costanzo 2016 data (S1.zip) than NeoDig reads (thecellmap.org copy).",
+       "The run of GIDEON with its commercial optimiser (the 'GIDEON panel') was never run, by your decision."],
+ internal:"M0.15 gideon-reconstruct; M3.20 tabu; M5.03-M5.06 compatible mode and audit; M6.01 comparison lists (J1); J25 audit; GIDEON_COMPARISON.md (planned)",
+ sources:"MASTER_PLAN.md stage 6; M6_brief.md; M0_M5 notes §D"},
+
+/* ===== STORAGE ===== */
+{id:"drive", kind:"result", zone:"drive", col:7, row:1.05, icon:"☁️",
+ title:"Stored on Google Drive",
+ text:"Copies of finished results and large intermediate tables, so they are safe and can be restored to the cluster.",
+ in:"Release bundles, reports, large tables from the cluster.",
+ out:["Planned: one folder per release (bundle, comparison, report), checked file by file after copying.",
+      "Already there: staged real-data results, the essential-gene tables, the human data sets' fake tables."],
+ why:"The cluster's scratch space (500 GB) is temporary and full; Drive keeps a lasting copy.",
+ time:"Restoring one human data set from Drive took 4 – 9 minutes.",
+ where:"Google Drive, folder NeoDig.",
+ milestone:"Used from the real-data run (2026-12-13) on; release upload is the last stage of the final run.",
+ species:"Both.",
+ more:["Whether the release bundles have been uploaded yet: [[unclear]] (not seen done on 2026-12-15)."],
+ internal:"rclone remote gdrive:CROSSCHECK/ (releases/, ready/, real/, m10_lines/)",
+ sources:"MASTER_PLAN.md; REAL_report.md §7; RELEASE_PROGRESS.md"},
+
+/* ===== WEBSITE ===== */
+{id:"web", kind:"web", zone:"laptop", col:8, row:1.05, icon:"🖥️",
+ title:"The website (the explorer)",
+ text:"A local web page on your laptop to look up any gene, gene group, pair or GIDEON result, with heat maps (red = negative, blue = positive).",
+ in:"A copy of the release bundle on your laptop.",
+ out:["Gene pages, block pages (two-column view of the pairs between the groups), pathway map, GIDEON pages.",
+      "Live 'what if' questions: what happens at other prices, the best partner set for your own gene list."],
+ why:"So a researcher can explore the results without the command line. Nothing is loaded from the internet.",
+ time:"Answers in seconds on one laptop core.",
+ where:"Your laptop: http://localhost:8766 (it reads release_data/yeast-2026.1).",
+ milestone:"M5 (built and polished 2026-12-11/13).",
+ species:"Yeast now; human results [[unclear]] (the local copy holds the yeast bundle).",
+ internal:"crosscheck explore (M5.16 front ends); launch entry 'crosscheck-release'",
+ sources:"M5_report.md §3, §8; RELEASE_PROGRESS.md"},
+
+/* ===================== HUMAN ROW ===================== */
+{id:"hraw", kind:"raw", zone:"cluster", col:0, row:3.05, icon:"🧬",
+ title:"Human cell screens and DepMap",
+ text:"Published {{crispr|CRISPR experiments}} that switch off pairs of genes in human cells, plus the {{depmap|DepMap}} cancer cell-line project.",
+ in:"Nothing: published data.",
+ out:["**HAP1** cells: Billmann 2026 (222 query genes × about 17,800 genes; 5.3 million records).",
+      "**K562 and Jurkat** cells: Horlbeck 2018. **RPE-1** cells: Fielden 2025 (SPIDR). **HeLa, A549, 293T**: Shen 2017. **K562**: Han 2017.",
+      "**DepMap 24Q4**: single-gene effects in 1,178 cancer cell lines.",
+      "Held back for one test: published paralog screens (Thompson 2021, Harle 2025, Ito 2021, Parrish 2021; 2,221 hit pairs).",
+      "Yeast–human gene matches: Alliance of Genome Resources 9.0.0."],
+ why:"To see whether the yeast method also finds backup gene groups in human cells, and which may matter for drugs.",
+ where:"Tufts cluster (gideon_data folder) and your laptop (_data folder).",
+ milestone:"M10 (added 2026-12-13/14).",
+ species:"Human. (A yeast three-gene data set, Kuzmin 2018 and 2020, was also built but left out of the final run by you.)",
+ internal:"lines hap1, horlbeck_k562, horlbeck_jurkat, spidr_rpe1, shen2017_hela/_a549/_293t, han2017_k562, depmap; trigenic (dropped)",
+ sources:"M10_report.md; M10_brief.md; M10_6_DONE.md"},
+
+{id:"hproc", kind:"step", zone:"cluster", col:1, row:3.05, w:1600, dx:675, icon:"⚙️",
+ title:"The same pipeline, run separately on each human data set",
+ text:"Each data set is a separate 'line' with its own cleaning, five folds, scoring, search and fake tables. Lines never read each other.",
+ in:"One human data set at a time.",
+ out:"Per line: evidence tables, candidate gene groups, 20 fake tables for the chance comparison, gene answers.",
+ why:"Different experiments have different designs and noise; keeping them apart keeps each test honest.",
+ time:"Reading in the HAP1 data: 6.5 minutes on the laptop. Most cluster steps take under a minute; DepMap fake tables needed 125 – 160 GB of memory each.",
+ where:"Reading in: your laptop. Everything else: Tufts cluster.",
+ milestone:"M10 (built 2026-12-14).",
+ species:"How human differs from yeast: evidence is each screen's score divided by its own spread; folds are made by splitting gene pairs (not values); no Tier R side; every human data set got census outcome C. HAP1 is 'rectangular' (222 queries × the whole library); DepMap results are only ever called associations (ASSOC), not interactions.",
+ internal:"M10.02 adapters (guide_level, human_passthrough), M10.03 human_lines (L1-L9), M10.10 depmap (L12-L14)",
+ sources:"M10_report.md; CONTRACT_QUICKREF Part 8"},
+
+{id:"hread", kind:"check", zone:"cluster", col:5, row:3.05, icon:"🔒",
+ title:"Freeze and test each human data set",
+ text:"Each data set is frozen on its own, then its held-back folds are read once.",
+ in:"Each line's locked lists and held-back folds.",
+ out:["Latest (2026-12-15, 12:40): HAP1 38 of 38 confirmed; Horlbeck K562 0 of 37; SPIDR RPE-1 0 of 118; Horlbeck Jurkat 0 of 3; DepMap 62 of 76 (associations).",
+      "The zeros mean the held-out scores were weak: a real result, not a failure of the run."],
+ why:"Same reason as in yeast: an honest test on unseen data.",
+ time:"Freezes under a minute; readings minutes each; DepMap readings 22 – 24 minutes (two of five took about 8.5 hours, reason [[unclear]]).",
+ where:"Tufts cluster.",
+ milestone:"M10; run 2026-12-15 right after the yeast freeze.",
+ species:"Human.",
+ more:["The chance comparison for human lines was first empty; it was rebuilt from each line's own 20 fake tables (Correction C2)."],
+ internal:"line freezes L5-L8, L15; Correction C2",
+ sources:"RELEASE_PROGRESS.md (12:40 update); release_jobs.tsv"},
+
+{id:"rel23", kind:"result", zone:"cluster", col:6, row:3.05, icon:"📙",
+ title:"Release 2.3: human results and links to yeast",
+ text:"One results row per human data set, a drug-relevant ranking of gene pairs, and a check of which yeast gene groups also show up in human cells.",
+ in:"Each line's tested results; release 2.2; yeast-human gene matches.",
+ out:["Per-line catalogues and gene answers.",
+      "A ranking of human gene pairs by (chance it repeats) × (predicted effect), tested against held-back paralog screens.",
+      "For each yeast group: supported, not supported, or untestable in human data."],
+ why:"Connects the yeast map to human biology and to possible drug targets.",
+ time:"Ranking fits about 30 minutes each for DepMap, about 1 – 1.5 hours for HAP1; the yeast-to-human check under a minute per row. Release 2.3 itself was not finished on 2026-12-15 12:30.",
+ where:"Tufts cluster.",
+ milestone:"M10 (2026-12-14), including the yeast-to-human link added at your request ('connect the 2').",
+ species:"Human, linked to yeast.",
+ internal:"M10.08 drug_rank (L16), M10.06 transfer-orthology family FO (L18), M10.09 release-2-3 (L17)",
+ sources:"M10_report.md; M10_6_DONE.md; release_jobs.tsv"}
+);
+
+MAPDATA.edges.push(
+ {from:"nulls",to:"freeze",label:"chance findings, gates passed"},
+ {from:"freeze",to:"reading",label:"locked lists + fingerprint",vertical:true},
+ {from:"vault",to:"reading",label:"held-back data, read once",at:0.62},
+ {from:"reading",to:"rel20",label:"confirmed / not confirmed"},
+ {from:"rel20",to:"rel2122",label:"locked release 2.0",vertical:true},
+ {from:"rawgideon",to:"compare",label:"3,215 GIDEON results",dashed:true,at:0.3},
+ {from:"rel20",to:"compare",label:"verdicts, comparison lists",dashed:true,side:"left",fa:0.85,fb:0.3,out:105,at:0.55},
+ {from:"rel2122",to:"drive",label:"release bundles"},
+ {from:"drive",to:"web",label:"bundle copied to laptop"},
+ {from:"hraw",to:"hproc",label:"one data set at a time"},
+ {from:"hproc",to:"hread",label:"locked lists per data set"},
+ {from:"hread",to:"rel23",label:"tested results"},
+ {from:"rel2122",to:"rel23",label:"yeast gene groups",side:"right",fa:0.85,fb:0.3,out:95,at:0.72},
+ {from:"rel23",to:"drive",label:"release 2.3"}
+);
+
+/* glossary: plain one-line definitions, as the project uses the words */
+MAPDATA.glossary = [
+ {id:"gi", term:"genetic interaction", def:"How far the growth of a yeast strain with two genes switched off differs from what the two single switch-offs predict. Worse than predicted = negative; better = positive."},
+ {id:"epistasis", term:"epistasis", def:"The textbook word for a genetic interaction: the effect of one gene change depends on another gene."},
+ {id:"fitness", term:"fitness", def:"How well a strain grows, measured as colony size relative to normal (wild-type) yeast."},
+ {id:"mutant", term:"mutant strain", def:"A yeast strain with one gene deleted or weakened. A double mutant has two."},
+ {id:"essential", term:"essential gene", def:"A gene the cell cannot live without. It cannot be deleted, so it is studied with weakened versions instead (temperature-sensitive or DAmP alleles)."},
+ {id:"allele", term:"temperature-sensitive / DAmP allele", def:"Two ways to weaken an essential gene without killing the cell: a version that fails only when warm, or a version with less messenger RNA."},
+ {id:"locus", term:"locus", def:"A place on a chromosome. NeoDig merges genes that overlap or sit very close together into one locus, because switching off one can disturb its neighbour."},
+ {id:"orf", term:"ORF (open reading frame)", def:"A stretch of DNA that codes for a protein; in yeast, roughly “a gene”, named like YAL001C."},
+ {id:"bpm", term:"BPM (between-pathway model)", def:"GIDEON's result type: two groups of genes with many negative interactions between the groups and few inside them, read as two pathways that can stand in for each other."},
+ {id:"block", term:"block", def:"NeoDig's word for a pair of gene groups found by the search (its version of a BPM). Its strength is scored with “prices” that charge each gene for joining."},
+ {id:"price", term:"prices", def:"Two cut-off numbers in the search score. A gene only joins a block if its evidence pays more than the price, which keeps weak, chance members out."},
+ {id:"hub", term:"hub gene", def:"A gene that looks sick in combination with almost everything. Its general tendency is measured and subtracted so it does not dominate every group."},
+ {id:"evidence", term:"evidence score", def:"How many noise units a pair's growth lies below (or above) what is expected, after the hub effect is removed."},
+ {id:"noise", term:"noise calibration", def:"Measuring how much a value varies just by chance between repeat measurements, so a real effect can be told apart from scatter."},
+ {id:"thinning", term:"data thinning", def:"A statistical trick that splits each measured value into several independent parts that add back up to it. Different parts can then be used for searching and for testing without reusing the same information."},
+ {id:"fold", term:"fold", def:"One of five equal shares of the data. The search looks at four shares; the fifth is kept back as a fair test."},
+ {id:"rotation", term:"rotation", def:"Repeating the search five times, each time keeping back a different fold, so every fold serves once as the test."},
+ {id:"heldout", term:"held-back (held-out) data", def:"Data that the search and all tuning never look at. It is read only once, at the end, to check the results fairly."},
+ {id:"freeze", term:"the freeze", def:"The moment all settings and lists are locked and recorded with a fingerprint (hash). After it, nothing may change, and only then is the held-back data read."},
+ {id:"hash", term:"hash (fingerprint)", def:"A short code computed from a file. If one byte of the file changes, the code changes, so it proves the file is the one that was locked."},
+ {id:"reading", term:"reading", def:"Opening one piece of held-back data, once, to test the frozen results on it. A reading is never repeated."},
+ {id:"null", term:"null table", def:"A made-up copy of the data that keeps the noise and general structure but contains no real gene groups. Running the search on it shows how many groups appear by chance alone."},
+ {id:"plant", term:"planted modules", def:"Fake gene groups with a known strength hidden in data on purpose, to check whether the search can find them."},
+ {id:"calibration", term:"calibration", def:"Adjusting a score so that its stated chance of being wrong matches how often it is actually wrong, measured on null tables."},
+ {id:"pvalue", term:"p-value", def:"The chance of seeing a result this strong if nothing real were there. Small = surprising."},
+ {id:"evalue", term:"e-value", def:"A measure of evidence against “nothing real here”, like a betting score: large = strong evidence. E-values from separate tests can be combined safely."},
+ {id:"fdr", term:"false discovery rate (FDR)", def:"Among all results called “confirmed”, the share expected to be false. NeoDig aims to keep it at a set level such as 5%."},
+ {id:"ebh", term:"e-BH", def:"A rule that turns a list of e-values into a list of confirmed results while keeping the false discovery rate under the chosen level."},
+ {id:"family", term:"family (of results)", def:"One kind of result that is tested as a group, for example “gene-group pairs” or “per-gene answers”. The false discovery rate is controlled within each family."},
+ {id:"layer", term:"evidence layers", def:"Every result is labelled with how much evidence it earned (for example confirmed on held-back data, or only seen in the search). Weaker results are kept and labelled, not deleted."},
+ {id:"gate", term:"gate", def:"A pass/fail check that must pass before the next stage may run (for example: does the noise model fit?). Some gates that failed on the real data were accepted by the user as stated limitations."},
+ {id:"exact", term:"exactness / proof", def:"Extra mathematical checks that a found block is truly the best in its region, not just a good one. At full size most proofs did not close."},
+ {id:"catalogue", term:"catalogue", def:"The final list of all blocks found, with their genes, scores and evidence labels."},
+ {id:"geneanswer", term:"gene answer", def:"For any one gene: the best gene-group pair it belongs to, so every gene gets an answer (as GIDEON gives)."},
+ {id:"census", term:"census", def:"A count of what was and was not measured (pairs measured in both directions, repeats, gaps). Its outcome picks how the data are split."},
+ {id:"cluster", term:"the cluster", def:"Tufts' shared high-performance computer: many machines that run long jobs in a queue."},
+ {id:"core", term:"core-hour", def:"One processor core busy for one hour; the unit for counting computing cost on the cluster."},
+ {id:"release", term:"release", def:"One finished, fingerprinted bundle of results. 2.0 is the core yeast result; 2.1, 2.2 and 2.3 each add layers on top."},
+ {id:"channel", term:"evidence channel", def:"An outside data set (for example protein-protein contacts or protein complexes) used to see whether a found gene group also makes sense by other evidence."},
+ {id:"ortholog", term:"orthologue", def:"The matching gene in another species, descended from the same ancestral gene (for example a yeast gene and its human counterpart)."},
+ {id:"crispr", term:"CRISPR screen", def:"In human cells: switching genes off with CRISPR, singly or in pairs, and measuring how well the cells grow. The human equivalent of the yeast double-mutant experiment."},
+ {id:"depmap", term:"DepMap", def:"The Cancer Dependency Map: a large public project that switched off every gene, one at a time, in over a thousand human cancer cell lines. Here used only to find associations (marked ASSOC), not tested pairs."},
+ {id:"trigenic", term:"three-gene (trigenic) data", def:"Yeast experiments that switch off three genes at once, to find interactions that need all three."},
+ {id:"rust", term:"Rust backend", def:"Faster versions of the five heaviest calculations, written in the Rust language. They give byte-for-byte the same answers as the Python versions."},
+ {id:"superset", term:"superset check", def:"A check that a later release still contains every earlier result unchanged, and only adds to it."},
+ {id:"dictionary", term:"dictionary", def:"A look-up table that matches NeoDig's blocks with GIDEON's BPMs and with each other."}
+];
+
+MAPDATA.about = `
+<p class="one">One picture of how NeoDig goes from published experiments to the results and the website.</p>
+<dl>
+<dt>Read it left to right</dt><dd>Raw data → preparing → scoring → searching → checking the method → <b>the freeze</b> → reading the held-back data once → final results → storage → the website. An arrow means “this feeds into that”; its label says what travels along it. Dashed arrows are side inputs.</dd>
+<dt>Two rows</dt><dd>The top row is yeast, the main project. The bottom row is human data, added later, which goes through the same pipeline, separately for each data set.</dd>
+<dt>Background colours</dt><dd>Where things happen: blue = the Tufts cluster (heavy computing), green = Google Drive (storage), orange = your laptop (the website).</dd>
+<dt>The freeze</dt><dd>The dark dashed line. To its left, settings may still change and the held-back data are locked away. At the freeze, everything is locked with a fingerprint. To its right, the held-back data are read once, to test the locked results honestly.</dd>
+<dt>Two levels</dt><dd>The overview shows the big steps. Click a box for a short explanation; double-click it, or use “See the steps inside”, to open the smaller steps. “Whole map” brings you back.</dd>
+<dt>Words</dt><dd>Dotted-underlined words show a plain explanation when you point at them; all of them are in the Glossary. Internal code names appear only in small grey text at the bottom of a box's panel.</dd>
+<dt>How true is it?</dt><dd>Every fact comes from the project's own files (named in each panel's grey “From” line). Where the files are not clear, the panel says “unclear”; those points are collected under “Open questions”. Results are as of 15 December 2026, 12:40 EST, while the final run was still going.</dd>
+</dl>`;
+
+MAPDATA.openQuestions = [
+ "**Which Costanzo 2016 release.** NeoDig reads the thecellmap.org copy; your own GIDEON runs used S1.zip, a different release. Any NeoDig-versus-GIDEON number compares results on different data releases. The reports still mark this as needing your answer.",
+ "**The corrected yeast result.** 140 of 224 main gene-group pairs were confirmed only after the fake-data comparison was fixed, after the first reading. How to present this (main result, or sensitivity result) is for you to decide.",
+ "**Neighbouring genes.** The list is computed from gene positions (genes at most 200 bases apart), not taken from a publication, and the number of loci changes a lot with that cut-off.",
+ "**Exactness.** On the real data the complete lists stopped at their time budget and the prover closed no region. Whether more time or a different method would help is not settled.",
+ "**Stability.** On the real data, blocks were unstable (hiding 10% of the data brought back 27% of them). What this means for how the catalogue should be read is not discussed in the files.",
+ "**Gates that failed.** Two calibration gates (G2, G7) failed on the real data and were accepted as stated limitations. The files describe this in slightly different words in different places.",
+ "**Releases 2.2 and 2.3.** Neither was finished on 2026-12-15 at 12:30; whether all their one-time readings will run is unclear.",
+ "**DepMap readings.** Two of the five DepMap readings took about 8.5 hours, the other three about 23 minutes. The files do not say why.",
+ "**The clean re-run.** The from-scratch repeat of rotation 1 (to prove it reproduces) was cancelled for disk space. Whether it will be run later is unclear.",
+ "**Google Drive.** Whether the release bundles have been uploaded yet is unclear; the plan says they go to CROSSCHECK/releases/.",
+ "**The website and human results.** The laptop copy holds the yeast bundle. Whether the website also shows the human results is unclear.",
+ "**GIDEON comparison report.** The written comparison (which GIDEON results hold, what NeoDig adds) is the last step of the final run and did not exist yet.",
+ "**Family names.** One result family (internal name FS) is never explained in plain words in the files.",
+ "**Time per small step.** For many single steps (locus map, noise measurement, thinning, linkage, hub removal) the files only give the time of the whole chain.",
+ "**Three-gene data.** The yeast three-gene line was built but left out of the final run; whether it comes back later is unclear.",
+ "**Highlighted GIDEON results.** Four GIDEON results picked for special comparison have gene lists still marked 'unverified' until you confirm them."
+];
+
+/* Hand-drawn SVG pictures for the boxes. Each returns inner SVG markup for a 280 x 84 viewBox.
+   Colours come from CSS classes so the pictures follow light / dark mode.
+   Rule of the project: red = negative interaction, blue = positive. */
+(function(){
+const P = {};
+let seed = 11; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+const R = (a,b) => a + (b-a)*rnd();
+const circ=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" class="${c}"/>`;
+const line=(x1,y1,x2,y2,c)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${c}"/>`;
+const rect=(x,y,w,h,rx,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" class="${c}"/>`;
+const text=(x,y,s,c,anchor)=>`<text x="${x}" y="${y}" class="${c||"p-t"}" text-anchor="${anchor||"start"}">${s}</text>`;
+
+function twoGroups(cx, cy, opt){ // two modules with red (negative) links between and faint blue inside
+  opt=opt||{}; seed = opt.seed||5; const L=[],Rr=[]; let s="";
+  for(let i=0;i<5;i++){ L.push([cx-46+R(-9,9), cy-24+i*12+R(-2,2)]); Rr.push([cx+46+R(-9,9), cy-24+i*12+R(-2,2)]); }
+  if(opt.box){ s+=rect(cx-62,cy-33,32,66,10,"p-grp")+rect(cx+30,cy-33,32,66,10,"p-grp"); }
+  for(const a of L) for(const b of Rr) if(rnd()<0.62) s+=line(a[0],a[1],b[0],b[1],"p-neg");
+  for(let i=0;i<4;i++) if(rnd()<0.6){ s+=line(L[i][0],L[i][1],L[i+1][0],L[i+1][1],"p-pos"); }
+  for(let i=0;i<4;i++) if(rnd()<0.5){ s+=line(Rr[i][0],Rr[i][1],Rr[i+1][0],Rr[i+1][1],"p-pos"); }
+  for(const a of L) s+=circ(a[0],a[1],4.2,"p-nodeA"); for(const b of Rr) s+=circ(b[0],b[1],4.2,"p-nodeB");
+  return s;
+}
+function heat(x,y,n,cell,blockFn){ let s=""; seed=21;
+  for(let i=0;i<n;i++) for(let j=0;j<n;j++){ const v=blockFn(i,j); const a=Math.min(1,Math.abs(v));
+    s+=`<rect x="${x+j*cell}" y="${y+i*cell}" width="${cell-1}" height="${cell-1}" rx="1" class="${v<0?"p-hneg":"p-hpos"}" fill-opacity="${(0.12+0.88*a).toFixed(2)}"/>`; }
+  return s;
+}
+function bars(x,y,n,w,h,gap,hl){ let s=""; for(let i=0;i<n;i++) s+=rect(x,y+i*(h+gap),w,h,3,i===hl?"p-acc":"p-soft"); return s; }
+function lock(x,y,k){ k=k||1; return `<g transform="translate(${x},${y}) scale(${k})"><path d="M-7,-2 v-6 a7,7 0 0 1 14,0 v6" class="p-ink-s" fill="none" stroke-width="2.6"/>${rect(-10,-3,20,16,3,"p-lock")}${circ(0,4,2.2,"p-hole")}</g>`; }
+function scatter(x0,y0,w,h,band,hiOut){ seed=33; let s=line(x0,y0+h,x0+w,y0+h,"p-axis")+line(x0,y0,x0,y0+h,"p-axis");
+  const f=t=>y0+h-8-(h-16)*t*0.85;
+  if(band) s+=`<path d="M${x0},${f(0)-9} L${x0+w},${f(1)-9} L${x0+w},${f(1)+9} L${x0},${f(0)+9} Z" class="p-band"/>`;
+  for(let i=0;i<46;i++){ const t=rnd(), e=R(-7,7); s+=circ(x0+t*w, f(t)+e, 1.9, "p-dot"); }
+  s+=line(x0,f(0),x0+w,f(1),"p-fit");
+  const hx=x0+w*0.62; s+=line(hx,f(0.62),hx,f(0.62)+20,"p-resid")+circ(hx,f(0.62)+20,3.2,"p-out");
+  if(hiOut){ const hx2=x0+w*0.28; s+=circ(hx2,f(0.28)-17,3.2,"p-outpos"); }
+  return s;
+}
+
+P.plate = () => { seed=3; let s=rect(10,6,170,72,12,"p-plate"); for(let r=0;r<6;r++) for(let c=0;c<16;c++){ const rad = rnd()<0.12? R(1,2.2): R(3,4.4);
+    s+=circ(22+c*10, 16+r*10.5, rad, rad<2.5?"p-colsick":"p-col"); }
+  s+=text(196,30,"SGA plate","p-tb")+text(196,46,"double mutants","p-t")+text(196,60,"colony size = fitness","p-t"); return s; };
+P.docs = () => { let s=""; for(let i=0;i<3;i++) s+=rect(14+i*10,10+i*6,46,58,5,"p-doc")+line(22+i*10,24+i*6,52+i*10,24+i*6,"p-ink-l")+line(22+i*10,32+i*6,48+i*10,32+i*6,"p-ink-l");
+  s+=`<path d="M112,14 q10,14 0,28 q-10,14 0,28 M132,14 q-10,14 0,28 q10,14 0,28" class="p-chrom"/>`+line(105,42,139,42,"p-ink-l");
+  s+=text(158,26,"2010 · 2021 re-tests","p-t")+text(158,42,"SGD genome map","p-t")+text(158,58,"BioGRID · GO · yeast-GEM","p-t"); return s; };
+P.bpm = () => twoGroups(80,42,{seed:7,box:true}) + text(168,30,"3,215 BPMs","p-tb")+text(168,46,"25 + 25 genes, trimmed","p-t")+text(168,62,"Zenodo 20130057","p-t");
+P.prep = () => { let s=rect(12,16,120,10,5,"p-soft"); const segs=[[16,14],[34,10],[46,12],[64,8],[76,16],[98,12],[114,14]];
+  segs.forEach((g,i)=>s+=rect(g[0],16,g[1],10,3,i===2||i===3?"p-acc":"p-gene")); s+=`<path d="M44,30 q14,10 28,0" class="p-ink-s" fill="none"/>`+text(58,48,"locus","p-t","middle");
+  for(let i=0;i<5;i++){ s+=rect(160,8+i*14,96,10,3,"p-soft"); s+=rect(160,8+i*14,19.2*(1),10,3,"p-acc2"); }
+  s+=text(150,80,"","p-t"); s+=`<path d="M138,40 l14,0" class="p-arrow"/>`;
+  s+=text(208,80,"x = x₁+…+x₅","p-t","middle"); return s; };
+P.vault = () => { let s=""; for(let i=0;i<5;i++){ s+=rect(20+i*36,22,30,46,6,i===4?"p-heldbar":"p-soft"); s+=text(35+i*36,82,"fold "+(i+1),"p-t","middle"); }
+  s+=lock(180,40,1.3)+text(214,30,"held back","p-tb")+text(214,46,"Tier R side","p-t")+text(214,62,"2021 open half","p-t"); return s; };
+P.scatter = () => scatter(20,8,150,66,false,false)+text(188,26,"DMF vs partner SMF","p-t")+text(188,42,"repeated-median fit","p-t")+text(188,58,"z = gap / SE → e","p-tb");
+P.search = () => twoGroups(84,42,{seed:9,box:true})+`<g transform="translate(176,22)"><circle r="13" cx="13" cy="13" class="p-mag"/><line x1="23" y1="23" x2="34" y2="34" class="p-magh"/></g>`+text(206,36,"block","p-tb")+text(206,52,"F = Σ(e−λ) − η·n","p-t");
+P.nulls = () => { seed=41; let s=""; for(let i=0;i<7;i++) for(let j=0;j<7;j++) s+=rect(14+j*9,10+i*9,8,8,1.5,rnd()<0.5?"p-hneg":"p-hpos").replace('/>',` fill-opacity="${R(0.1,0.45).toFixed(2)}"/>`);
+  const hb=[4,9,16,24,28,24,16,10,6,3,2,1]; hb.forEach((h,i)=>s+=rect(100+i*10,72-h*2,8,h*2,1.5,i>8?"p-out":"p-soft"));
+  s+=line(100,73,222,73,"p-axis")+text(232,36,"null","p-tb")+text(232,52,"model","p-tb")+text(232,68,"+ plants","p-t"); return s; };
+P.freeze = () => lock(54,40,2.1)+`<g class="p-fp">${[0,1,2,3].map(i=>`<path d="M${110+i*4},${66-i*2} q${30-i*4},-${40-i*6} ${60-i*8},0" fill="none"/>`).join("")}</g>`+text(196,34,"manifest","p-tbw")+text(196,52,"SHA-256 fingerprint","p-tw");
+P.reading = () => { seed=55; let s=""; const v=[0.4,1.8,2.6,0.7,3.1,2.2,0.3,2.9,1.2,3.4,0.6,2.0];
+  v.forEach((h,i)=>s+=rect(18+i*13,72-h*17,9,h*17,2,h>1.9?"p-acc":"p-soft")); s+=`<line x1="12" y1="${72-1.9*17}" x2="178" y2="${72-1.9*17}" class="p-thr"/>`;
+  s+=text(190,30,"e-values","p-tb")+text(190,46,"e-BH at α = 5%","p-t")+text(190,62,"read once, logged","p-t"); return s; };
+P.heat = () => heat(18,6,9,8.3,(i,j)=>{ const A=i<4,B=j>=5,A2=j<4,B2=i>=5; if((A&&B)||(A2&&B2)) return -0.9+R(-0.1,0.1); if(i===j) return 0; return R(-0.25,0.25); })
+  + text(110,26,"catalogue","p-tb")+text(110,42,"gene cards · layers","p-t")+text(110,58,"evidence layer per result","p-t")+text(110,74,"held-out verdicts","p-t");
+P.layers = () => { let s=""; ["2.2","2.1","2.0"].forEach((t,i)=>{ s+=`<path d="M${30+i*8},${20+i*16} l70,0 l22,-12 l-70,0 z" class="p-layer${i}"/>`+text(128+i*8,18+i*16,t,"p-t"); });
+  s+=text(176,28,"mechanism labels","p-t")+text(176,44,"pair calls (local FDR)","p-t")+text(176,60,"6 outside channels","p-t"); return s; };
+P.scale = () => `<path d="M90,12 L90,70 M60,74 L120,74 M40,22 L140,22" class="p-ink-s" fill="none"/>`+`<path d="M24,48 Q40,60 56,48 M124,48 Q140,60 156,48" class="p-ink-s" fill="none"/>`+line(40,22,24,48,"p-ink-l")+line(40,22,56,48,"p-ink-l")+line(140,22,124,48,"p-ink-l")+line(140,22,156,48,"p-ink-l")
+  +text(40,44,"G","p-tb","middle")+text(140,44,"C","p-tb","middle")+text(176,30,"GIDEON vs","p-t")+text(176,46,"NeoDig","p-tb")+text(176,62,"holds / not reproduced","p-t");
+P.cloud = () => `<path d="M50,58 a16,16 0 0 1 4,-31 a22,22 0 0 1 42,-4 a17,17 0 0 1 20,35 z" class="p-cloud"/>`+rect(62,44,16,12,2,"p-acc")+rect(82,44,16,12,2,"p-acc2")+text(140,36,"gdrive:CROSSCHECK/","p-t")+text(140,52,"releases · tables","p-t");
+P.web = () => rect(14,8,150,70,8,"p-win")+rect(14,8,150,12,6,"p-winbar")+circ(22,14,2,"p-out")+circ(29,14,2,"p-acc2")+circ(36,14,2,"p-acc")
+  + heat(24,26,6,7.6,(i,j)=>((i<3&&j>=3)||(i>=3&&j<3))?-0.85:(i===j?0:0.35*Math.sin(i*j)))+twoGroups(124,50,{seed:4}).replace(/r="4.2"/g,'r="2.6"')
+  + text(176,40,"localhost:8766","p-t")+text(176,56,"gene · block · BPM","p-t");
+P.human = () => `<ellipse cx="46" cy="42" rx="34" ry="28" class="p-cell"/><ellipse cx="50" cy="44" rx="13" ry="11" class="p-nuc"/>`+
+  `<g transform="translate(96,24)"><circle cx="6" cy="30" r="6" class="p-ink-s" fill="none"/><circle cx="22" cy="30" r="6" class="p-ink-s" fill="none"/><path d="M10,25 L30,0 M18,25 L-2,0" class="p-ink-s"/></g>`+
+  text(140,30,"CRISPR double knockouts","p-t")+text(140,46,"HAP1 · K562 · RPE-1 …","p-t")+text(140,62,"DepMap 24Q4","p-tb");
+P.pipe = () => { let s=""; ["clean","fold","score","search","null"].forEach((t,i)=>{ s+=rect(10+i*54,28,44,26,7,"p-mini")+text(32+i*54,45,t,"p-t","middle"); if(i<4) s+=`<path d="M${55+i*54},41 l8,0" class="p-arrow"/>`; }); return s; };
+P.cellLock = () => `<ellipse cx="50" cy="42" rx="32" ry="26" class="p-cell"/><ellipse cx="52" cy="44" rx="12" ry="10" class="p-nuc"/>`+lock(104,42,1.4)+text(134,34,"one freeze per line","p-t")+text(134,50,"5 folds, read once","p-t");
+P.transfer = () => `<g>${[0,1,2].map(i=>`<ellipse cx="${28+i*6}" cy="${30+i*14}" rx="11" ry="8" class="p-yeast"/>`).join("")}</g>`+`<path d="M58,42 C90,14 120,70 150,42" class="p-link"/>`+`<ellipse cx="182" cy="42" rx="26" ry="22" class="p-cell"/><ellipse cx="184" cy="44" rx="10" ry="8" class="p-nuc"/>`+text(222,36,"orthologues","p-t")+text(222,52,"drug rank","p-t");
+/* GIDEON */
+P.funnel = () => { seed=61; let s=""; for(let i=0;i<22;i++) s+=circ(R(16,86),R(8,26),2.2,rnd()<0.3?"p-out":"p-dot");
+  s+=`<path d="M10,32 L94,32 L62,60 L62,76 L42,76 L42,60 Z" class="p-funnel"/>`; for(let i=0;i<4;i++) s+=circ(52,62+i*0+0,0,"p-dot");
+  s+=text(116,28,"non-essential only","p-t")+text(116,44,"drop opposite-sign ε","p-t")+text(116,60,"4,459 genes · 6.82 M pairs","p-tb"); return s; };
+P.diw = () => scatter(20,8,150,66,true,true)+text(188,26,"OLS per gene","p-t")+text(188,42,"w = DMF − √(ŷₐŷᵦ)","p-tb")+text(188,58,"keep if > 2 RSD (both)","p-t");
+P.ilp = () => { let s=""; for(let k=0;k<2;k++) for(let i=0;i<5;i++) for(let j=0;j<5;j++) s+=rect(14+k*62+j*10,8+i*10,8.5,8.5,1.5,k?"p-nodeBsq":"p-nodeAsq");
+  s+=`<path d="M19,13 l0,0" />`+circ(18.3,12.3,3.4,"p-star"); s+=text(48,74,"25 + 25","p-t","middle");
+  s+=text(150,24,"1 ILP per gene × 4,459","p-tb")+text(150,40,"326,233 binary variables","p-t")+text(150,56,"Gurobi NoRel, 300 work units","p-t")+text(150,72,"not proven optimal","p-t"); return s; };
+P.trim = () => twoGroups(70,42,{seed:13}).replace(/class="p-nodeA"/,'class="p-cut"').replace(/(class="p-nodeB")(?![\s\S]*p-nodeB)/,'class="p-cut"')+
+  `<g transform="translate(130,22)"><circle cx="6" cy="30" r="6" class="p-ink-s" fill="none"/><circle cx="22" cy="30" r="6" class="p-ink-s" fill="none"/><path d="M10,25 L30,0 M18,25 L-2,0" class="p-ink-s"/></g>`+
+  text(170,26,"trim: IW < 0.015","p-t")+text(170,42,"prune: Jaccard ≥ 0.66","p-t")+text(170,58,"split at |w| ≥ 0.2","p-t");
+P.enrich = () => { let s=""; [0.92,0.75,0.6,0.48,0.3].forEach((v,i)=>{ s+=rect(16,10+i*13,110*v,9,3,i<2?"p-acc":"p-soft"); }); s+=text(140,28,"g:Profiler (GO, KEGG …)","p-t")+text(140,44,"BH-adjusted p < 0.05","p-t")+text(140,60,"1,220 'same function'","p-tb"); return s; };
+P.stack = () => { let s=""; for(let i=0;i<6;i++) s+=rect(14+i*6,10+i*5,70,46,6,"p-doc"); s+=twoGroups(70,57,{seed:2}).replace(/r="4.2"/g,'r="2.4"').replace(/class="p-neg"/g,'class="p-neg p-thin"');
+  s+=text(140,30,"3,215 BPMs","p-tb")+text(140,46,"mean module 9.3 genes","p-t")+text(140,62,"3,016 genes covered","p-t"); return s; };
+P.zenodo = () => rect(20,16,70,54,6,"p-doc")+rect(20,16,70,14,6,"p-acc2")+text(55,27,"zip","p-tw","middle")+text(55,50,".bpm .gi","p-t","middle")+text(110,30,"Zenodo · GitHub","p-tb")+text(110,46,"doi 10.5281/","p-t")+text(110,62,"zenodo.20130057","p-t");
+P.paper = () => rect(24,8,56,70,5,"p-doc")+[0,1,2,3,4,5].map(i=>line(32,20+i*9,72-(i%2)*10,20+i*9,"p-ink-l")).join("")+text(100,30,"Bioinformatics 2026","p-tb")+text(100,46,"Garcia, Yu,","p-t")+text(100,62,"Freudenreich, Cowen","p-t");
+
+window.PICS = P;
+})();
+
+/* Second pass: scientific wording, pictures, and the full GIDEON row underneath.
+   GIDEON facts: F01_how_gideon_works.md (paper = Garcia et al. 2026 Bioinformatics, PMID 42635229; code commit c4ff771; Zenodo 20130057). */
+(function(){
+const D = window.MAPDATA;
+const byId = {}; D.nodes.forEach(n=>{ byId[n.id]=n; (n.inside?.nodes||[]).forEach(c=>byId[c.id]=c); });
+const set = (id,o)=>{ if(byId[id]) Object.assign(byId[id],o); };
+
+/* ---- columns: plain label + scientific sub-label ---- */
+const sub = ["SGA / CRISPR screens","QC · loci · data thinning","expected fitness → evidence","BPM-like block search","null models · planted modules","manifest · held-out test","catalogue · releases 2.0–2.3","release bundles","local explorer"];
+const lab = ["1 · Raw data","2 · Preprocessing","3 · Scoring","4 · Module search","5 · Calibration","6 · Freeze + held-out test","7 · Results","8 · Storage","9 · Explorer"];
+D.columns.forEach((c,i)=>{ c.label=lab[i]; c.sub=sub[i]; });
+D.rows[0].sub="S. cerevisiae · main project"; D.rows[1].sub="H. sapiens cell lines · M10";
+
+/* ---- overview boxes: titles and one-liners with the scientific terms ---- */
+set("raw2016",{pic:"plate",title:"Costanzo et al. 2016 · SGA double-mutant map",
+  text:"{{sga|Synthetic genetic array}} screen of S. cerevisiae: about 20 million double mutants, each scored for colony {{fitness}} ({{smf|SMF, DMF}}) and the {{gi|GI score ε}}. The primary data."});
+set("rawsupport",{pic:"docs",title:"Supporting data · 2010 / 2021 SGA, SGD, annotations",
+  text:"Earlier (2010) and later (2021) SGA re-screens, SGD genome coordinates, and outside annotation (GO, BioGRID, yeast-GEM) used to check and label results."});
+set("rawgideon",{pic:"bpm",title:"GIDEON release · DI network + 3,215 BPMs",
+  text:"The published end product of the GIDEON row below: the sparsified {{diw|DI-weighted}} network and its 3,215 {{bpm|BPMs}}. NeoDig rebuilds and re-tests it."});
+set("prep",{pic:"prep",title:"Preprocessing · QC, loci, data thinning",
+  text:"Ingests every screen into one schema, collapses overlapping {{orf|ORFs}} into {{locus|loci}}, runs the census, calibrates measurement {{noise}} and applies {{thinning|data thinning}} into five {{fold|folds}}."});
+set("vault",{pic:"vault",title:"Held-out data (sealed)",
+  text:"Never seen by the search: one {{thinning|thinned}} {{fold}} per {{rotation}}, the Tier R side of reciprocal pairs, and the open half of the 2021 re-screen. Read once, after the {{freeze|freeze}}."});
+set("score",{pic:"scatter",title:"Scoring · expected fitness → evidence e",
+  text:"Fits each gene's marginal with a {{repmed|repeated-median line}}, turns observed − expected DMF into a z-score, corrects linkage and the {{hub|hub effect}}: one {{evidence|evidence score e}} per pair."});
+set("search",{pic:"search",title:"Module search · BPM-like blocks",
+  text:"Finds gene-set pairs (A, B) with excess negative evidence between them ({{block|blocks}}) by maximising F = Σ(e − λ) − η(|A|+|B|) at fixed {{price|prices}} λ, η. One answer per gene."});
+set("nulls",{pic:"nulls",title:"Calibration · null models + planted modules",
+  text:"The full search on {{null|null tables}} (no structure) sets prices and false-positive rates; {{plant|planted modules}} measure power; pass/fail {{gate|gates}} decide readiness."});
+set("freeze",{pic:"freeze",title:"The freeze · locked manifest",
+  text:"Every candidate list, setting and gate state written into one manifest with a SHA-256 {{hash|fingerprint}}. Nothing may change after this."});
+set("reading",{pic:"reading",title:"Held-out reading · e-values + e-BH",
+  text:"Each frozen result is scored once on held-out data. Tests become {{evalue|e-values}}, are merged across rotations, and {{ebh|e-BH}} controls the {{fdr|FDR}} per {{family}}."});
+set("rel20",{pic:"heat",title:"Release 2.0 · yeast catalogue",
+  text:"Scoring and search re-run on all data build the final {{catalogue}}, per-gene answer cards and the report. Every result carries its {{layer|evidence layer}}."});
+set("rel2122",{pic:"layers",title:"Releases 2.1 + 2.2 · interpretation layers",
+  text:"Adds mechanism labels, map views, pair-level calls ({{lfdr|local FDR}}) and tests against six outside {{channel|validation channels}}."});
+set("compare",{pic:"scale",title:"GIDEON vs NeoDig",
+  text:"Same data, both methods: equal-length top lists, and each of GIDEON's 3,215 BPMs re-scored on held-out data (holds / not reproduced / untestable)."});
+set("drive",{pic:"cloud",title:"Google Drive · release bundles",
+  text:"Fingerprinted copies of finished releases and large intermediate tables, so they are safe and can be restored to the cluster."});
+set("web",{pic:"web",title:"Explorer · local web app",
+  text:"Look up any gene, block, pair or GIDEON BPM: heat maps of interaction evidence (red = negative, blue = positive) and module graphs."});
+set("hraw",{pic:"human",title:"Human CRISPR double-knockout screens + DepMap",
+  text:"Published combinatorial {{crispr|CRISPR}} screens (HAP1, K562, RPE-1, Jurkat and others) and {{depmap|DepMap}} gene-dependency data across cancer cell lines."});
+set("hproc",{pic:"pipe",title:"Per-line pipeline · the same steps, run independently",
+  text:"Each screen is its own line with its own preprocessing, five folds, scoring, search and null tables. Lines never read each other's data."});
+set("hread",{pic:"cellLock",title:"Per-line freeze + held-out reading",
+  text:"Each line is frozen on its own; its held-out folds are then read once, with e-values and e-BH as in yeast."});
+set("rel23",{pic:"transfer",title:"Release 2.3 · human results + yeast → human",
+  text:"One results row per line, a drug-relevant ranking of gene pairs, and which yeast blocks reappear in human cells via {{ortholog|orthologues}}."});
+
+/* ---- inside steps: scientific titles ---- */
+const T = {
+ p_ingest:"Ingest + QC of all screens", p_locus:"Collapse ORFs into loci", p_census:"Measurement census", p_split21:"Split the 2021 re-screen (open / sealed)",
+ p_assign:"Role assignment (seeded RNG)", p_calib:"Noise calibration (reciprocal pairs)", p_thin:"Data thinning into five folds", p_gideon:"Rebuild GIDEON's DI network",
+ s_fit:"Expected DMF · repeated-median fit", s_z:"z-score: (observed − expected) / SE", s_link:"Linkage correction", s_hub:"Hub removal → evidence e",
+ s_pool:"Pool the four search folds", s_derive:"Derived streams (positive, one-way, sparse)", s_sim:"Scorer check on simulated data",
+ q_seed:"Propose → screen → fix", q_close:"Local optimality (1–2 gene moves)", q_select:"Primary-block selection", q_gene:"Per-gene answers",
+ q_streams:"Other search streams", q_exact:"Exactness: enumeration + bounds", q_verify:"Independent re-scorer",
+ n_null:"Null tables", n_pass:"Full search on null tables", n_price:"Prices from null tails", n_plant:"Planted-module recovery", n_stab:"Stability / stress tests", n_gates:"Gates + readiness check",
+ f_check:"Pre-freeze checklist", f_cmp:"Equal-length comparison lists", f_lock:"Manifest + SHA-256 fingerprint", f_post:"Post-freeze check",
+ r_fold:"Five held-out fold readings", r_tier:"Tier R (reverse-orientation) readings", r_2021:"2021 open-half reading", r_null:"Null comparison", r_comb:"e-values → e-BH per family", r_fix:"Correction C1 (null comparison rebuilt)",
+ a_eall:"Evidence on all five folds", a_search:"Search on all data", a_cat:"Catalogue + gene cards", a_cal:"Calibrated confidence", a_exact:"Exactness pass",
+ a_audit:"Verdict on each GIDEON BPM", a_gc:"GIDEON-objective search on all data", a_report:"Report, bundle, release check"
+};
+for(const id in T) set(id,{title:T[id]});
+
+/* ---- the GIDEON row ---- */
+D.rows.push({row:4.95,label:"GIDEON",sub:"Garcia et al. 2026 · the earlier method",up:205,down:215,gideon:true});
+D.zoneRowsTo = 3.05;               // the cluster / Drive / laptop bands stop above the GIDEON row
+D.gideonBand = {row:4.95, name:"GIDEON · as published", what:"run by its authors, not on your cluster"};
+D.edges = D.edges.filter(e=>!(e.from==="rawgideon"&&e.to==="compare"));
+
+const G = "Garcia JJ, Yu KM, Freudenreich CH, Cowen LJ (2026) Bioinformatics 42(Suppl 2):btag385";
+const SRC = "F01_how_gideon_works.md (paper, supplement, code commit c4ff771, released data)";
+const MS = "Not part of NeoDig: GIDEON as published ("+G+").";
+const WHERE = "The authors' computers (Intel Xeon Gold 6438M, per the paper). Not your Tufts cluster.";
+const g = (o)=>Object.assign({zone:"gideon",milestone:MS,sources:SRC,species:"Yeast only (non-essential genes)."},o);
+
+D.nodes.push(
+ g({id:"g_raw",kind:"raw",col:0,row:4.95,pic:"plate",title:"Costanzo 2016 · non-essential × non-essential",
+  text:"GIDEON's only input: the {{essential|non-essential}} double-knockout part of the same SGA map. Only the two SMFs and the DMF are used later.",
+  in:"The public Costanzo 2016 pairwise file (query, array, ε, P-value, SMFs, DMF, DMF SD).",
+  out:"Rows with GeneA, GeneB, SMFA, SMFB, DMF.",
+  why:"GIDEON looks for compensating pathways among non-essential genes only.",
+  time:"Not reported.", where:WHERE,
+  more:["Essential genes, temperature-sensitive and hypomorphic alleles never enter.","The exact file, version and download date are [[unclear]]: no preprocessing script or input file is released.","Costanzo's ε and P-value are used once (to clean duplicates) and never again."],
+  vs:"NeoDig reads all four Costanzo 2016 pairwise files plus the 2010 and 2021 re-screens, and keeps essential-gene alleles in a separate map.",
+  internal:"stage S0 input"}),
+ g({id:"g_clean",kind:"step",col:1,row:4.95,pic:"funnel",title:"S0 · Clean the pairs",
+  text:"Removes rows with missing fitness, drops reciprocal pairs whose ε signs disagree, keeps the lower-P duplicate. Leaves 4,459 genes and 6,821,060 pairs.",
+  in:"Costanzo 2016 non-essential rows.", out:"4,459 genes, 6,821,060 unordered pairs (68.6% of all possible pairs).",
+  why:"One clean value per gene pair.", time:"Not reported (no released code for this step).", where:WHERE,
+  vs:"NeoDig keeps both orientations of a reciprocal pair and uses them to calibrate noise and as a held-out test (Tier R), instead of deleting conflicts.",
+  internal:"stage S0 (supplement §1.1)",
+  inside:{entry:{"*":"gc_missing"},exit:{"*":"gc_out"},nodes:[
+   g({id:"gc_missing",kind:"step",col:0,row:0,title:"Drop rows with missing SMF or DMF",text:"Any row without a single- or double-mutant fitness is removed."}),
+   g({id:"gc_sign",kind:"step",col:1,row:0,title:"Drop sign-conflicting reciprocal pairs",text:"Where a pair was screened in both orientations and the two ε values have opposite signs, both rows are removed. No significance filter first."}),
+   g({id:"gc_dup",kind:"step",col:2,row:0,title:"Keep the lower-P duplicate",text:"For any remaining duplicate of a pair, the row with the higher Costanzo P-value is dropped. Nothing is averaged."}),
+   g({id:"gc_out",kind:"result",col:3,row:0,title:"4,459 genes · 6,821,060 pairs",text:"About 3,059 measured partners per gene. The gene list's line order defines every gene number and BPM label downstream."})
+  ],edges:[{from:"gc_missing",to:"gc_sign"},{from:"gc_sign",to:"gc_dup"},{from:"gc_dup",to:"gc_out"}]}}),
+ g({id:"g_diw",kind:"step",col:2,row:4.95,pic:"diw",title:"S1 · DI weighting + sparsification",
+  text:"Per-gene {{ols|OLS}} marginals predict each DMF; the {{diw|DI weight}} w = DMF − √(ŷₐ·ŷᵦ). Pairs are kept only if > 2 {{rsd|residual SDs}} from both genes' lines.",
+  in:"6,821,060 cleaned pairs.", out:"156,428 weighted edges (2.3%): 105,341 negative, 51,087 positive.",
+  why:"Scores each pair against each gene's own behaviour, then shrinks the network so the ILP is solvable.",
+  time:"Not reported.", where:WHERE,
+  more:["The cutoff 2 was tuned on LocalCut (a different algorithm) with the same count-and-enrichment measures used later for evaluation.","Even with no interactions at all, a two-sided 2-SD rule on both genes would pass 0.21–4.55% of pairs; the observed 2.3% lies inside that range."],
+  vs:"NeoDig uses a robust repeated-median fit, a z-score with calibrated noise, linkage and hub corrections, and keeps every pair (no hard filter).",
+  internal:"DiWeighting.py",
+  inside:{entry:{"*":"gd_marg"},exit:{"*":"gd_sq"},nodes:[
+   g({id:"gd_marg",kind:"step",col:0,row:0,title:"Per-gene marginal (OLS line)",text:"For each gene: plot DMF against the partner's SMF over all its pairs and fit an unweighted least-squares line with intercept."}),
+   g({id:"gd_pred",kind:"step",col:1,row:0,title:"Two predictions per pair",text:"ŷₐ from gene a's line at b's SMF, ŷᵦ from gene b's line at a's SMF."}),
+   g({id:"gd_w",kind:"step",col:2,row:0,title:"DI weight w = DMF − geometric mean",text:"Negative w = sicker than expected (red); positive = healthier (blue). Range −1.15 to +0.85."}),
+   g({id:"gd_filt",kind:"check",col:2,row:1,title:"Filter: > 2 residual SD on both lines",text:"A pair is kept only if min(zₐ, zᵦ) > 2. Caps each gene's degree below a quarter of its partners; maximum degree 206."}),
+   g({id:"gd_sq",kind:"result",col:3,row:0.5,title:"156,428 edges · signed square w̃",text:"Written unsquared; the ILP uses w̃ = sign(w)·w², so 79% of objective mass sits on negative edges."})
+  ],edges:[{from:"gd_marg",to:"gd_pred"},{from:"gd_pred",to:"gd_w"},{from:"gd_w",to:"gd_filt",vertical:true},{from:"gd_filt",to:"gd_sq"}]}}),
+ g({id:"g_ilp",kind:"step",col:3,row:4.95,pic:"ilp",title:"S2 + S3 · One ILP per gene (Gurobi)",
+  text:"For each of 4,459 focal genes, an {{ilp|integer linear program}} picks exactly 25 + 25 genes maximising Σ w̃(same − between); solved by {{gurobi|Gurobi NoRel}} with 300 work units.",
+  in:"156,428 edges, the gene list, one focal gene number.", out:"One raw 25 + 25 BPM per gene (at most 4,459).",
+  why:"Gene-centred constraints stop every gene's search from returning the same globally best BPM.",
+  time:"Paper: mean 8.5 min and under 5 GB per gene, up to 8 threads; 4,459 × 8.5 min ≈ 632 job-hours.", where:WHERE,
+  more:["326,233 binary variables and 951,947 constraint rows per instance.","The heuristic stops at the work limit: optimality is not proven, and the bound, gap and objective are never stored.","Why 300 work units: only that it 'produced coherent BPMs'; no budget sweep is reported."],
+  vs:"NeoDig's search has no fixed size, uses null-calibrated prices, checks local optimality, and tries to prove exactness where affordable.",
+  internal:"ILP.py",
+  inside:{entry:{"*":"gi_model"},exit:{"*":"gi_write"},nodes:[
+   g({id:"gi_model",kind:"step",col:0,row:0,title:"Build the model for gene g",text:"Binary left / right / outside per gene and same / between per edge. Focal gene pinned to the left module."}),
+   g({id:"gi_obj",kind:"step",col:1,row:0,title:"Objective Σ w̃ (s − b)",text:"A negative edge earns |w̃| across the modules and costs |w̃| inside one; positive edges the reverse."}),
+   g({id:"gi_cons",kind:"check",col:1,row:1,title:"Constraints: 25 + 25, gene-centred",text:"Exactly 25 genes per module; no gene may contribute more than the focal gene, nor have a more negative between-module weight."}),
+   g({id:"gi_solve",kind:"step",col:2,row:0,title:"Gurobi NoRel, 300 work units",text:"All of the budget goes to one proprietary heuristic; Threads up to 8; Seed 0."}),
+   g({id:"gi_write",kind:"result",col:3,row:0,title:"Write bpm<N>.bpm",text:"Genes whose variable exceeds 1 − 10⁻⁴. Status, objective, bound and gap are printed but not saved."})
+  ],edges:[{from:"gi_model",to:"gi_obj"},{from:"gi_obj",to:"gi_cons",vertical:true},{from:"gi_obj",to:"gi_solve"},{from:"gi_solve",to:"gi_write"}]}}),
+ g({id:"g_post",kind:"step",col:4,row:4.95,pic:"trim",title:"S4 · Trim, rank, prune, split",
+  text:"Trims weak genes (< 2 negative across edges, IW < 0.015), ranks by interaction weight, removes near-duplicates ({{jaccard|Jaccard}} ≥ 0.66), splits at |w| ≥ 0.2 into connected pieces.",
+  in:"Up to 4,459 raw 25 + 25 BPMs.", out:"3,215 ranked BPMs.",
+  why:"The 25 + 25 answers are deliberately over-full; many are near-copies or unions of unrelated pieces.",
+  time:"Not reported (serial Python).", where:WHERE,
+  vs:"NeoDig selects 'primary' blocks by new explained evidence and splits blocks that fall apart, then tests them on held-out data.",
+  internal:"TrimmingPruning.py",
+  inside:{entry:{"*":"gp_trim"},exit:{"*":"gp_split"},nodes:[
+   g({id:"gp_trim",kind:"step",col:0,row:0,title:"Trim to a fixed point",text:"Remove genes with fewer than 2 negative across edges or IW_gene < 0.015; repeat until nothing changes. Keep only if ≥ 3 genes per module."}),
+   g({id:"gp_rank",kind:"step",col:1,row:0,title:"Rank by IW_BPM",text:"Interaction weight per gene of the whole BPM, descending."}),
+   g({id:"gp_prune",kind:"check",col:2,row:0,title:"Prune near-duplicates",text:"Walk down the ranking; keep a BPM only if its Jaccard overlap with every kept one is < 0.66."}),
+   g({id:"gp_split",kind:"step",col:3,row:0,title:"Split + rank + prune again",text:"Using only edges with |w| ≥ 0.2, break each BPM into connected pieces with ≥ 3 genes per side; re-rank and re-prune."})
+  ],edges:[{from:"gp_trim",to:"gp_rank"},{from:"gp_rank",to:"gp_prune"},{from:"gp_prune",to:"gp_split"}]}}),
+ g({id:"g_out",kind:"result",col:5,row:4.95,pic:"stack",title:"S5 · 3,215 BPMs",
+  text:"The ranked collection: mean module 9.3 genes (3 to 25), covering 3,016 of 4,459 genes. No score, edge or statistic is written next to them.",
+  in:"Pruned, split BPMs.", out:"GIDEON_DiWeights_RSD2_iw0.015.bpm (6,430 lines) and a human-readable report.",
+  why:"The final product of the method.", time:"—", where:WHERE,
+  more:["There is no freeze and no held-out test in GIDEON: the same data choose and judge the result.","The most frequent genes are IRE1 (634 BPMs), HAC1 (628) and YMR030W-A (618).","774 BPMs (24%) have no within-module edge at all."],
+  vs:"NeoDig freezes its lists here and reads held-out data once before calling anything confirmed.",
+  internal:"stage S5 output"}),
+ g({id:"g_eval",kind:"check",col:6,row:4.95,pic:"enrich",title:"S6 · Evaluation by GO enrichment",
+  text:"Each module tested with {{gprof|g:Profiler}} (GO, KEGG, WikiPathways, HP; BH-adjusted). 1,220 BPMs have both modules enriched for the same term; LocalCut 1,027 / 301, Liany-ILP 750 / 33.",
+  in:"3,215 BPMs.", out:"Counts per category: same 1,220 · different 1,554 · one 407 · neither 34.",
+  why:"The field's usual yardsticks: collection size and functional {{enrich|enrichment}}.",
+  time:"Not reported (no released code).", where:WHERE,
+  more:["No test on held-out interactions, no randomised-network control and no experiment.","The background set and minimum overlap of the enrichment are not stated.","92.6% of modules are enriched (5,955 of 6,430)."],
+  vs:"NeoDig judges results by a single held-out reading with false-discovery control, and checks the method on null and planted data first.",
+  internal:"stage S6 (paper §4.7, §5)",
+  inside:{entry:{"*":"ge_gp"},exit:{"*":"ge_base"},nodes:[
+   g({id:"ge_gp",kind:"step",col:0,row:0,title:"g:Profiler per module",text:"GO, KEGG, WikiPathways and HP; GO terms with at most 500 genes; Benjamini–Hochberg within each query, p < 0.05."}),
+   g({id:"ge_cat",kind:"step",col:1,row:0,title:"Four categories",text:"Same term in both modules (1,220), different terms (1,554), only one enriched (407), neither (34)."}),
+   g({id:"ge_base",kind:"compare",col:2,row:0,title:"Baselines",text:"LocalCut: 1,027 BPMs, 301 same-function. Liany-ILP: 750 BPMs, 33 same-function."}),
+   g({id:"ge_miss",kind:"check",col:1,row:1,title:"Not done",text:"No held-out test, no randomised-network run, no correction across the 6,430 modules or across methods."})
+  ],edges:[{from:"ge_gp",to:"ge_cat"},{from:"ge_cat",to:"ge_base"},{from:"ge_cat",to:"ge_miss",vertical:true}]}}),
+ g({id:"g_rel",kind:"result",col:7,row:4.95,pic:"zenodo",title:"Release · GitHub + Zenodo",
+  text:"Code (DiWeighting.py, ILP.py, TrimmingPruning.py) and data (.gi network, gene list, .bpm, report) at commit c4ff771; archive DOI 10.5281/zenodo.20130057.",
+  in:"Code and the final files.", out:"Public archive (MIT licence on the Zenodo copy).",
+  why:"So others can reuse and check the result.", time:"—", where:"GitHub and Zenodo.",
+  more:["No preprocessing script, input CSV, solver log or evaluation code is released.","NeoDig reads this archive: it is the 'GIDEON release' box at the top left."],
+  internal:"github.com/jocelynjgarcia/GIDEON"}),
+ g({id:"g_paper",kind:"web",col:8,row:4.95,pic:"paper",title:"The paper · Bioinformatics 2026",
+  text:"Garcia, Yu, Freudenreich and Cowen: “A novel ILP framework to identify compensatory pathways in genetic interaction networks with GIDEON”, with a 16-page supplement.",
+  in:"Everything above.", out:"Published article (PMID 42635229) and preprint.",
+  why:"Where readers meet the result.", time:"—", where:"Bioinformatics 42(Suppl 2):btag385.",
+  internal:"Garcia 2026"})
+);
+D.edges.push(
+ {from:"g_raw",to:"g_clean",label:"non-essential pairs"},
+ {from:"g_clean",to:"g_diw",label:"6.82 M pairs"},
+ {from:"g_diw",to:"g_ilp",label:"156,428 edges"},
+ {from:"g_ilp",to:"g_post",label:"4,459 raw BPMs"},
+ {from:"g_post",to:"g_out",label:"pruned + split"},
+ {from:"g_out",to:"g_eval",label:"3,215 BPMs"},
+ {from:"g_eval",to:"g_rel",label:"code + files"},
+ {from:"g_rel",to:"g_paper",label:"published"},
+ {from:"g_out",to:"compare",label:"every BPM re-tested by NeoDig",dashed:true,at:0.5,oy2:18}
+);
+
+/* ---- glossary additions ---- */
+D.glossary.push(
+ {id:"sga",term:"SGA (synthetic genetic array)",def:"The yeast method behind Costanzo's maps: a query mutant is mated to an array of about 3,900 other deletion mutants, and the colony size of each double mutant is measured."},
+ {id:"smf",term:"SMF and DMF",def:"Single-mutant fitness and double-mutant fitness: colony growth of a strain with one or two genes deleted, relative to wild type (1.0 = normal)."},
+ {id:"diw",term:"DI weight (distribution-informed)",def:"GIDEON's pair score: measured DMF minus the geometric mean of two predictions, one from each gene's own regression line."},
+ {id:"ols",term:"OLS (ordinary least squares)",def:"The usual straight-line fit that minimises squared errors. Sensitive to outliers."},
+ {id:"repmed",term:"repeated-median fit",def:"A robust straight-line fit (Siegel): the slope is a median of medians of pairwise slopes, so a few extreme points cannot drag the line. Used by NeoDig for expected fitness."},
+ {id:"rsd",term:"residual SD",def:"How far points typically sit from a fitted line. GIDEON keeps a pair only if it is more than 2 residual SDs off both genes' lines."},
+ {id:"ilp",term:"ILP (integer linear program)",def:"An optimisation problem with yes/no variables and linear rules. GIDEON writes one per gene, with about 326,000 variables."},
+ {id:"gurobi",term:"Gurobi / NoRel",def:"A commercial optimisation solver. NoRel is its heuristic that needs no LP relaxation; GIDEON gives it the whole 300-unit work budget, so answers are good but not proven best."},
+ {id:"jaccard",term:"Jaccard index",def:"Overlap of two gene sets: shared genes divided by all genes in either. 1 = identical, 0 = disjoint."},
+ {id:"gprof",term:"g:Profiler",def:"A web tool that tests whether a gene list is over-represented in known gene sets (GO, KEGG and others)."},
+ {id:"enrich",term:"functional enrichment",def:"A gene set shares a known function (for example a GO term) more often than chance predicts. GIDEON's main yardstick."},
+ {id:"lfdr",term:"local FDR",def:"For one single gene pair: the estimated chance it is a false discovery (Efron's local false discovery rate)."}
+);
+D.openQuestions.push(
+ "GIDEON's input: which exact Costanzo 2016 file and version the authors used is not stated, and no preprocessing script is released.",
+ "GIDEON's solver: whether any Gurobi work reached the root relaxation, and whether any gene's ILP failed, cannot be checked (no solver log)."
+);
+})();
+
+</script>
+<script>
+(function(){
+"use strict";
+const D = window.MAPDATA;
+const NS = "http://www.w3.org/2000/svg";
+const world = document.getElementById("world"), svg = document.getElementById("map");
+const panel = document.getElementById("panel"), tip = document.getElementById("tip");
+const KIND = {
+  raw:{fill:"var(--k-raw)",stroke:"var(--k-raw-b)",label:"Raw data"},
+  step:{fill:"var(--k-step)",stroke:"var(--k-step-b)",label:"Processing step"},
+  check:{fill:"var(--k-check)",stroke:"var(--k-check-b)",label:"Checking step"},
+  freeze:{fill:"var(--k-freeze)",stroke:"var(--k-freeze-b)",label:"The freeze",ink:"#fff"},
+  vault:{fill:"var(--k-vault)",stroke:"var(--k-vault-b)",label:"Held-back data",dash:"6 4"},
+  result:{fill:"var(--k-result)",stroke:"var(--k-result-b)",label:"Results"},
+  compare:{fill:"var(--k-compare)",stroke:"var(--k-compare-b)",label:"Comparison with GIDEON"},
+  web:{fill:"var(--k-web)",stroke:"var(--k-web-b)",label:"Website"}
+};
+const ZONE = {
+  cluster:{fill:"var(--z-cluster)",ink:"var(--z-cluster-ink)",name:"Tufts cluster",what:"heavy computing"},
+  drive:{fill:"var(--z-drive)",ink:"var(--z-drive-ink)",name:"Google Drive",what:"storage of finished results"},
+  laptop:{fill:"var(--z-laptop)",ink:"var(--z-laptop-ink)",name:"Your laptop",what:"the website"},
+  gideon:{fill:"var(--z-gideon)",ink:"var(--z-gideon-ink)",name:"GIDEON, as published",what:"run by its authors"}
+};
+
+/* ---------- glossary terms in text: {{term|shown text}} or {{term}} ---------- */
+const GL = {}; D.glossary.forEach(g=>{GL[g.id]=g;});
+function plain(s){ if(Array.isArray(s)) s=s.join(" "); return String(s||"").replace(/\{\{([^}|]+)\|?([^}]*)\}\}/g,(m,id,t)=>t||GL[id]?.term||id); }
+function rich(s){
+  return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/\{\{([^}|]+)\|?([^}]*)\}\}/g,(m,id,t)=>`<span class="term" data-term="${id}">${t||GL[id]?.term||id}</span>`)
+    .replace(/\[\[unclear\]\]/g,'<span class="unclear">unclear</span>')
+    .replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+}
+
+/* ---------- text wrapping ---------- */
+const meas = document.createElementNS(NS,"text"); meas.setAttribute("visibility","hidden"); svg.appendChild(meas);
+function tw(str,cls){ meas.setAttribute("class",cls); meas.textContent=str; return meas.getComputedTextLength(); }
+function wrap(str,cls,width){
+  const words=str.split(/\s+/); const lines=[]; let cur="";
+  for(const w of words){ const t=cur?cur+" "+w:w; if(tw(t,cls)>width&&cur){lines.push(cur);cur=w;} else cur=t; }
+  if(cur) lines.push(cur); return lines;
+}
+function el(tag,attrs,parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+
+/* ---------- index of all items ---------- */
+const ALL = {}; // id -> {item, group (overview id or null)}
+D.nodes.forEach(n=>{ ALL[n.id]={item:n,group:null}; (n.inside?.nodes||[]).forEach(c=>{ALL[c.id]={item:c,group:n.id};}); });
+
+/* ---------- view state ---------- */
+let view = {scene:"overview"}; let T={x:0,y:0,k:1}; let bbox=null; let selected=null;
+const LEFT_GUTTER = 250;
+
+function sceneData(){
+  if(view.scene==="overview") return {nodes:D.nodes, edges:D.edges, cols:D.columns, rows:D.rows, zones:D.zones, freeze:D.freezeLine, overview:true};
+  const g = ALL[view.scene].item, ins = g.inside;
+  // ghosts: overview neighbours
+  const nodes = ins.nodes.map(n=>Object.assign({},n));
+  const edges = (ins.edges||[]).slice();
+  const maxc = Math.max(...nodes.map(n=>n.col)), rowsUsed=[...new Set(nodes.map(n=>n.row))];
+  const midRow = (Math.min(...rowsUsed)+Math.max(...rowsUsed))/2;
+  const ins_ = D.edges.filter(e=>e.to===g.id), outs = D.edges.filter(e=>e.from===g.id);
+  ins_.forEach((e,i)=>{ const s=ALL[e.from].item; const id="ghost_in_"+e.from;
+    nodes.push({id, ghost:true, of:e.from, title:s.title, kind:s.kind, text:"comes from here", col:-1, row: midRow + (i-(ins_.length-1)/2)*1.0});
+    const tgt = (ins.entry && (ins.entry[e.from]||ins.entry["*"])) || nodes[0].id;
+    edges.push({from:id,to:tgt,label:e.label}); });
+  outs.forEach((e,i)=>{ const s=ALL[e.to].item; const id="ghost_out_"+e.to;
+    nodes.push({id, ghost:true, of:e.to, title:s.title, kind:s.kind, text:"goes on to here", col:maxc+1, row: midRow + (i-(outs.length-1)/2)*1.0});
+    const src = (ins.exit && (ins.exit[e.to]||ins.exit["*"])) || nodes[ins.nodes.length-1].id;
+    edges.push({from:src,to:id,label:e.label}); });
+  return {nodes, edges, cols:null, rows:null, zones:null, overview:false, group:g};
+}
+
+/* ---------- layout & draw ---------- */
+let NODEPOS = {};
+function draw(){
+  world.innerHTML=""; NODEPOS={};
+  const S = sceneData();
+  const CW = S.overview? D.layout.colW : 300, GAP = S.overview? D.layout.colGap : 160;
+  const BW = S.overview? D.layout.boxW : 290;
+  const RH = S.overview? D.layout.rowH : 210;
+  const x0 = S.overview? LEFT_GUTTER+40 : 60, y0 = S.overview? 250 : 110;
+  const colX = c => x0 + c*(CW+GAP);
+  const rowY = r => y0 + r*RH;
+  // size nodes
+  const items = S.nodes.map(n=>{
+    const k = KIND[n.kind]||KIND.step;
+    const w = n.w || BW;
+    const tl = wrap(n.title,"ntitle",w-(n.icon?58:28));
+    const xl = n.ghost? [] : wrap(plain(n.text),"ntext",w-28);
+    const sub = n.ghost? ["(click to go there)"] : (n.inside? ["▸ "+n.inside.nodes.length+" steps inside · double-click"] : []);
+    const pic = (!n.ghost && n.pic && window.PICS && PICS[n.pic]) ? n.pic : null;
+    const pw = pic? Math.min(w-28,300) : 0, ph = pic? Math.round(pw*84/300) : 0;
+    const h = 18 + tl.length*21 + (pic? ph+12:0) + (xl.length? 6+xl.length*18:0) + (sub.length? 6+16:0) + 14;
+    return {n,k,w,tl,xl,sub,h,pic,pw,ph};
+  });
+  // positions (center y on row line)
+  items.forEach(it=>{ const n=it.n;
+    it.x = (n.x!=null? n.x : colX(n.col) + (CW-it.w)/2 + (n.dx||0));
+    it.y = (n.y!=null? n.y : rowY(n.row) + (n.dy||0) - it.h/2);
+    NODEPOS[n.id]=it; });
+  const allX = items.map(i=>i.x), allR=items.map(i=>i.x+i.w), allY=items.map(i=>i.y), allB=items.map(i=>i.y+i.h);
+  let minX=Math.min(...allX)-40, maxX=Math.max(...allR)+40, minY=Math.min(...allY)-60, maxY=Math.max(...allB)+40;
+
+  const gBack = el("g",{},world), gEdge=el("g",{},world), gLab=el("g",{},world), gNode=el("g",{},world);
+  if(S.overview){
+    // zones (vertical bands by column ranges)
+    const top = 40, zTo = D.zoneRowsTo!=null? D.zoneRowsTo : D.rows[D.rows.length-1].row;
+    const bottom = rowY(zTo)+D.layout.rowH*0.75;
+    minY = Math.min(minY, top-10); maxY = Math.max(maxY,bottom+34); minX = Math.min(minX, 10);
+    if(D.gideonBand){ const gb=D.gideonBand, Z=ZONE.gideon, r=D.rows.find(x=>x.gideon)||{up:200,down:200};
+      const xa=colX(0)-GAP/2, xb=colX(D.columns.length-1)+CW+GAP/2, ya=rowY(gb.row)-r.up-36, yb=rowY(gb.row)+r.down;
+      el("rect",{x:xa,y:ya,width:xb-xa,height:yb-ya,rx:22,fill:Z.fill},gBack);
+      const t=el("text",{x:xa+18,y:ya+26,class:"zonelabel",fill:Z.ink},gBack); t.textContent=gb.name.toUpperCase()+"  ·  "+gb.what;
+      maxY=Math.max(maxY,yb+20);
+      if(S.freeze){ const fx=colX(S.freeze.col)+CW+GAP/2+(S.freeze.dx||0);
+        el("line",{x1:fx,y1:ya+44,x2:fx,y2:yb-14,stroke:Z.ink,"stroke-width":1.5,"stroke-dasharray":"2 6",opacity:.7},gBack);
+        const nt="no freeze, no held-out test", nw=tw(nt,"colsub")+22; const ny=ya+60;
+        el("rect",{x:fx-nw/2,y:ny-15,width:nw,height:24,rx:12,fill:"var(--card)",stroke:Z.ink,"stroke-dasharray":"3 3"},gBack);
+        const q=el("text",{x:fx,y:ny+2,"text-anchor":"middle",class:"colsub",fill:Z.ink},gBack); q.style.fill=Z.ink; q.textContent=nt; }
+    }
+    S.zones.forEach(z=>{ const Z=ZONE[z.zone];
+      const xa = colX(z.from) - GAP/2 + (z.padL||0), xb = colX(z.to)+CW+GAP/2 - (z.padR||0);
+      el("rect",{x:xa,y:top,width:xb-xa,height:bottom-top,rx:22,fill:Z.fill},gBack);
+      const t=el("text",{x:xa+18,y:top+26,class:"zonelabel",fill:Z.ink},gBack); t.textContent=Z.name.toUpperCase()+"  ·  "+Z.what;
+    });
+    // row bands
+    S.rows.forEach((r,i)=>{ const yc=rowY(r.row); const ya=yc - r.up, yb=yc + r.down;
+      if(!r.gideon) el("rect",{x:20,y:ya,width:maxX-20+20,height:yb-ya,rx:18,fill:"none",stroke:"var(--rowline)","stroke-dasharray":"2 6","stroke-width":1.5},gBack);
+      const t=el("text",{x:44,y:yc-8,class:"rowlabel"},gBack); t.textContent=r.label;
+      const s=el("text",{x:44,y:yc+16,class:"colsub"},gBack); s.textContent=r.sub||"";
+    });
+    // column heads
+    S.cols.forEach(c=>{ const cx=colX(c.col)+CW/2;
+      const t=el("text",{x:cx,y:top+62,"text-anchor":"middle",class:"colhead"},gBack); t.textContent=c.label;
+      if(c.sub){ const s=el("text",{x:cx,y:top+82,"text-anchor":"middle",class:"colsub"},gBack); s.textContent=c.sub; }
+    });
+    // freeze line
+    if(S.freeze){ const fx = colX(S.freeze.col)+CW+GAP/2 + (S.freeze.dx||0);
+      el("line",{x1:fx,y1:top+92,x2:fx,y2:bottom-6,stroke:"var(--freeze-line)","stroke-width":3,"stroke-dasharray":"10 7"},gBack);
+      const g=el("g",{},gBack); const lab=S.freeze.label; const w=tw(lab,"zonelabel")+28;
+      el("rect",{x:fx-w/2,y:bottom-38,width:w,height:30,rx:15,fill:"var(--freeze-line)"},g);
+      const t=el("text",{x:fx,y:bottom-18,"text-anchor":"middle",class:"freezetxt"},g); t.textContent=lab;
+      const s=el("text",{x:fx,y:bottom+14,"text-anchor":"middle",class:"colsub"},gBack); s.textContent=S.freeze.left||"";
+    }
+  } else {
+    const g=S.group, ty=Math.min(...items.map(i=>i.y))-70; const t=el("text",{x:minX+40,y:ty,class:"rowlabel"},gBack); t.textContent=g.title+": the steps inside";
+    const s=el("text",{x:minX+40,y:ty+24,class:"colsub"},gBack); s.textContent="Faded boxes at the edges are the neighbouring big steps. Click one to go there.";
+    minY=Math.min(minY,ty-40);
+  }
+  // edges
+  S.edges.forEach(e=>{ const a=NODEPOS[e.from], b=NODEPOS[e.to]; if(!a||!b) return;
+    const g=el("g",{class:"edge","data-from":e.from,"data-to":e.to},gEdge);
+    let x1,y1,x2,y2,d;
+    const vertical = Math.abs((a.x+a.w/2)-(b.x+b.w/2)) < 40 || e.vertical;
+    if(e.side){ const sg=e.side==="left"?-1:1; const ax=e.side==="left"?a.x:a.x+a.w, bx=e.side==="left"?b.x:b.x+b.w;
+      x1=ax; y1=a.y+a.h*(e.fa??0.8); x2=bx; y2=b.y+b.h*(e.fb??0.25); const o=sg*(e.out??62);
+      d=`M${x1},${y1} C${x1+o},${y1} ${x2+o},${y2} ${x2},${y2}`;
+    } else if(vertical && !(b.x > a.x+a.w)){
+      const down = b.y > a.y;
+      x1=a.x+a.w/2+(e.ox||0); y1= down? a.y+a.h : a.y; x2=b.x+b.w/2+(e.ox||0); y2= down? b.y : b.y+b.h;
+      const m=(y1+y2)/2; d=`M${x1},${y1} C${x1},${m} ${x2},${m} ${x2},${y2}`;
+    } else if(b.x >= a.x + a.w - 5){
+      x1=a.x+a.w; y1=a.y+a.h/2+(e.oy1||0); x2=b.x; y2=b.y+b.h/2+(e.oy2||0);
+      const m=Math.max(40,(x2-x1)/2); d=`M${x1},${y1} C${x1+m},${y1} ${x2-m},${y2} ${x2},${y2}`;
+    } else { // backwards: loop under
+      x1=a.x+a.w/2; y1=a.y+a.h; x2=b.x+b.w/2; y2=b.y+b.h; const yy=Math.max(y1,y2)+70;
+      d=`M${x1},${y1} C${x1},${yy} ${x2},${yy} ${x2},${y2}`;
+    }
+    const p=el("path",{d,"marker-end":"url(#arr)"},g); if(e.dashed) p.setAttribute("stroke-dasharray","7 6");
+    el("path",{d,class:"flow"},g);
+    if(e.label){
+      const L = p.getTotalLength(); const pt = p.getPointAtLength(L*(e.at!=null?e.at:0.5));
+      const lines = wrap(e.label,"elabel-t",S.overview?Math.max(110,GAP-24):140);
+      const lg=el("g",{class:"elabel","data-from":e.from,"data-to":e.to},gLab);
+      const lw = Math.max(...lines.map(l=>tw(l,"elabel-t")))+14, lh=lines.length*15+8;
+      el("rect",{x:pt.x-lw/2,y:pt.y-lh/2,width:lw,height:lh,rx:8},lg);
+      lines.forEach((l,i)=>{ const t=el("text",{x:pt.x,y:pt.y-lh/2+16+i*15,"text-anchor":"middle"},lg); t.textContent=l; });
+    }
+  });
+  // nodes
+  items.forEach(it=>{ const n=it.n,k=it.k;
+    const g=el("g",{class:"node","data-id":n.id,transform:`translate(${it.x},${it.y})`},gNode);
+    if(n.ghost) g.setAttribute("opacity",".55");
+    const r=el("rect",{class:"box",width:it.w,height:it.h,rx:n.kind==="raw"?6:14,fill:k.fill,stroke:k.stroke,filter:"url(#sh)"},g);
+    if(k.dash) r.setAttribute("stroke-dasharray",k.dash);
+    if(n.kind==="vault") el("rect",{x:4,y:4,width:it.w-8,height:it.h-8,rx:11,fill:"url(#hatch)",opacity:.35},g);
+    if(n.kind!=="freeze" && !n.ghost){ el("path",{d:`M${n.kind==="raw"?6:14},0 H${it.w-(n.kind==="raw"?6:14)}`,stroke:k.stroke,"stroke-width":3.5,"stroke-linecap":"round"},g); }
+    const ink = k.ink||"var(--ink)";
+    let y=18+16;
+    if(n.icon){ const ic=el("text",{x:it.w-14,y:28,"text-anchor":"end","font-size":20},g); ic.textContent=n.icon; }
+    it.tl.forEach(l=>{ const t=el("text",{x:16,y,class:"ntitle"},g); if(k.ink) t.style.fill=k.ink; t.textContent=l; y+=21; });
+    if(it.pic){ y+=2; const ps=el("svg",{x:14,y:y-6,width:it.pw,height:it.ph,viewBox:"0 0 300 84"},g);
+      el("rect",{x:0,y:0,width:300,height:84,rx:10,class:"p-bgr"},ps); ps.insertAdjacentHTML("beforeend",PICS[it.pic]()); y+=it.ph+10; }
+    y+=4;
+    it.xl.forEach(l=>{ const t=el("text",{x:16,y,class:"ntext"},g); if(k.ink) t.style.fill="#dfe3ea"; t.textContent=l; y+=18; });
+    if(it.sub.length){ y+=4; const t=el("text",{x:16,y,class:"nsub"},g); if(k.ink) t.style.fill="#aab3c2"; t.textContent=it.sub[0]; }
+    g.addEventListener("click",ev=>{ ev.stopPropagation(); if(n.ghost){ go(ALL[n.of].group||"overview", n.of); return;} select(n.id); });
+    g.addEventListener("dblclick",ev=>{ ev.stopPropagation(); if(n.inside) go(n.id); });
+  });
+  bbox={minX,minY,maxX,maxY};
+  crumb();
+}
+el("style",{},svg).textContent=".elabel-t{font-size:12.5px}";
+
+/* ---------- pan/zoom ---------- */
+const stageEl=document.getElementById("stage");
+function apply(){ world.setAttribute("transform",`translate(${T.x},${T.y}) scale(${T.k})`); }
+function fit(pad){ pad=pad??30; const r=svg.getBoundingClientRect(); const topPad=document.body.classList.contains("export")?0:66;
+  const w=bbox.maxX-bbox.minX, h=bbox.maxY-bbox.minY; const k=Math.min((r.width-2*pad)/w,(r.height-topPad-2*pad)/h);
+  T.k=k; T.x=(r.width-w*k)/2 - bbox.minX*k; T.y=topPad+(r.height-topPad-h*k)/2 - bbox.minY*k; apply(); }
+function zoomAt(f,cx,cy){ const k=Math.max(0.08,Math.min(5,T.k*f)); f=k/T.k; T.x=cx-(cx-T.x)*f; T.y=cy-(cy-T.y)*f; T.k=k; apply(); }
+svg.addEventListener("wheel",e=>{ e.preventDefault(); const r=svg.getBoundingClientRect();
+  if(e.ctrlKey||Math.abs(e.deltaY)>=Math.abs(e.deltaX)&&!e.shiftKey&&(e.deltaMode||Math.abs(e.deltaY)>40||e.ctrlKey)){
+    zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?0.012:0.0022)),e.clientX-r.left,e.clientY-r.top);
+  } else { T.x-=e.deltaX; T.y-=e.deltaY; apply(); } },{passive:false});
+let drag=null;
+svg.addEventListener("pointerdown",e=>{ if(e.button!==0) return; drag={x:e.clientX,y:e.clientY,tx:T.x,ty:T.y,moved:false}; });
+window.addEventListener("pointermove",e=>{ if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+  if(Math.abs(dx)+Math.abs(dy)>3){ drag.moved=true; document.getElementById("stage").classList.add("drag"); }
+  T.x=drag.tx+dx; T.y=drag.ty+dy; apply(); });
+window.addEventListener("pointerup",()=>{ if(drag&&drag.moved){ svg.addEventListener("click",swallow,true); } drag=null; document.getElementById("stage").classList.remove("drag"); });
+function swallow(e){ e.stopPropagation(); svg.removeEventListener("click",swallow,true); }
+svg.addEventListener("click",()=>{ select(null); });
+document.getElementById("zin").onclick=()=>{const r=svg.getBoundingClientRect(); zoomAt(1.3,r.width/2,r.height/2);};
+document.getElementById("zout").onclick=()=>{const r=svg.getBoundingClientRect(); zoomAt(1/1.3,r.width/2,r.height/2);};
+document.getElementById("bFit").onclick=()=>fit();
+window.addEventListener("resize",()=>fit());
+
+/* ---------- selection & panel ---------- */
+function select(id){
+  selected=id;
+  world.querySelectorAll(".node").forEach(n=>{ n.classList.toggle("sel",n.dataset.id===id); });
+  world.querySelectorAll(".edge,.elabel").forEach(e=>{ const hot = id && (e.dataset.from===id||e.dataset.to===id);
+    e.classList.toggle("hot",!!hot); if(e.classList.contains("edge")) e.querySelector("path").setAttribute("marker-end",hot?"url(#arrHot)":"url(#arr)"); });
+  if(!id){ panel.style.display="none"; return; }
+  showItem(ALL[id].item);
+}
+function showItem(n){
+  const k=KIND[n.kind]||KIND.step;
+  const rows = [["What goes in",n.in],["What comes out",n.out],["Why this step exists",n.why],["Compute time",n.time],
+    ["Where it happens",n.where],["Built in",n.milestone],["Yeast and human",n.species],["More",n.more],["How NeoDig differs",n.vs]];
+  let h=`<button class="close" title="Close">×</button><span class="tag">${k.label}</span>`+(n.zone?`<span class="tag" style="background:${ZONE[n.zone].fill};color:${ZONE[n.zone].ink}">${ZONE[n.zone].name}</span>`:"")+
+    `<h2>${rich(n.title)}</h2><p class="one">${rich(n.text)}</p><dl>`;
+  if(n.pic && window.PICS && PICS[n.pic]) h+=`<svg class="pic" viewBox="0 0 300 84"><rect width="300" height="84" rx="10" class="p-bgr"/>${PICS[n.pic]()}</svg>`;
+  rows.forEach(([a,b])=>{ if(!b) return; h+=`<dt>${a}</dt><dd${a.startsWith("How NeoDig")?' class="vs"':""}>${Array.isArray(b)?"<ul>"+b.map(x=>"<li>"+rich(x)+"</li>").join("")+"</ul>":rich(b)}</dd>`; });
+  h+="</dl>";
+  if(n.inside) h+=`<button class="open" data-go="${n.id}">See the ${n.inside.nodes.length} steps inside →</button>`;
+  const grp=ALL[n.id]?.group; if(grp && view.scene!==grp) h+=`<button class="open" data-go="${grp}" data-sel="${n.id}">Show it on the map →</button>`;
+  if(n.internal) h+=`<div class="internal">Internal name: ${n.internal.replace(/</g,"&lt;")}</div>`;
+  if(n.sources) h+=`<div class="internal">From: ${n.sources.replace(/</g,"&lt;")}</div>`;
+  panel.innerHTML=h; panel.style.display="block"; panel.scrollTop=0;
+  panel.querySelector(".close").onclick=()=>select(null);
+  panel.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go,b.dataset.sel));
+}
+function showHtml(title,html){
+  panel.innerHTML=`<button class="close">×</button><h2>${title}</h2>`+html; panel.style.display="block"; panel.scrollTop=0;
+  panel.querySelector(".close").onclick=()=>{panel.style.display="none";};
+}
+document.getElementById("bGloss").onclick=()=>{
+  const list=D.glossary.slice().sort((a,b)=>a.term.localeCompare(b.term));
+  showHtml("Glossary",`<p class="one">Every technical word used on the map, in plain words. Dotted-underlined words on the map show these on hover.</p><dl>`+
+    list.map(g=>`<dt id="g_${g.id}" style="text-transform:none;font-size:14.5px;color:var(--ink);letter-spacing:0">${g.term}</dt><dd>${rich(g.def)}</dd>`).join("")+"</dl>");
+};
+
+/* tooltips for glossary terms */
+document.addEventListener("mouseover",e=>{ const t=e.target.closest&&e.target.closest(".term"); if(!t){ tip.style.display="none"; return; }
+  const g=GL[t.dataset.term]; if(!g) return; tip.innerHTML=`<b>${g.term}</b>: ${rich(g.def).replace(/class="term"/g,"")}`; tip.style.display="block";
+  const r=t.getBoundingClientRect(); tip.style.left=Math.min(window.innerWidth-345,r.left)+"px"; tip.style.top=(r.bottom+6)+"px"; });
+
+/* ---------- navigation ---------- */
+function go(scene,sel){ view.scene=scene||"overview"; draw(); fit(); if(sel){ select(sel); flash(sel); } else select(null);
+  if(scene && scene!=="overview" && !sel) { panel.style.display="none"; } }
+function crumb(){
+  const c=document.getElementById("crumb");
+  if(view.scene==="overview") c.innerHTML="Raw data → results → website · yeast, human, and GIDEON underneath for comparison";
+  else c.innerHTML=`<a id="cb0">Whole map</a> › ${ALL[view.scene].item.title}`;
+  const a=document.getElementById("cb0"); if(a) a.onclick=()=>go("overview",view.scene);
+  document.getElementById("bOverview").classList.toggle("on",view.scene==="overview");
+}
+document.getElementById("bOverview").onclick=()=>go("overview");
+function flash(id){ const n=world.querySelector(`.node[data-id="${id}"]`); if(!n) return;
+  n.classList.add("hit"); setTimeout(()=>n.classList.remove("hit"),2200);
+  const it=NODEPOS[id]; const r=svg.getBoundingClientRect(); const k=Math.max(T.k,0.75);
+  T.k=k; T.x=r.width/2-(it.x+it.w/2)*k - (panel.style.display==="block"?210:0); T.y=r.height/2-(it.y+it.h/2)*k; apply(); }
+
+/* ---------- search ---------- */
+const sIn=document.getElementById("search"), sOut=document.getElementById("results"); let sSel=0, sHits=[];
+function norm(s){ return (s||"").toLowerCase(); }
+sIn.addEventListener("input",()=>{
+  const q=norm(sIn.value).trim(); if(!q){ sOut.style.display="none"; return; }
+  const words=q.split(/\s+/);
+  sHits = Object.values(ALL).map(({item,group})=>{
+    const hay=norm([item.title,plain(item.text),plain(item.more),item.internal,plain(item.in),plain(item.out),plain(item.why)].flat().join(" "));
+    let sc=0; for(const w of words){ if(!hay.includes(w)) return null; if(norm(item.title).includes(w)) sc+=3; else sc+=1; } return {item,group,sc};
+  }).filter(Boolean).sort((a,b)=>b.sc-a.sc).slice(0,14);
+  D.glossary.forEach(g=>{ if(words.every(w=>norm(g.term+" "+g.def).includes(w))) sHits.push({gl:g}); });
+  sSel=0; sOut.innerHTML = sHits.length? sHits.map((h,i)=> h.gl? `<div data-i="${i}">📖 ${h.gl.term}<small>Glossary</small></div>` :
+     `<div data-i="${i}">${h.item.title}<small>${h.group? "inside “"+ALL[h.group].item.title+"”" : "on the whole map"}</small></div>`).join("") : "<div>No match</div>";
+  sOut.style.display="block"; hl();
+  sOut.querySelectorAll("[data-i]").forEach(d=>d.onclick=()=>pick(+d.dataset.i));
+});
+function hl(){ sOut.querySelectorAll("[data-i]").forEach((d,i)=>d.classList.toggle("sel",i===sSel)); }
+function pick(i){ const h=sHits[i]; if(!h) return; sOut.style.display="none"; sIn.blur();
+  if(h.gl){ document.getElementById("bGloss").click(); const t=document.getElementById("g_"+h.gl.id); if(t) t.scrollIntoView(); return; }
+  go(h.group||"overview", h.item.id); }
+sIn.addEventListener("keydown",e=>{ if(e.key==="ArrowDown"){sSel=Math.min(sSel+1,sHits.length-1);hl();e.preventDefault();}
+  else if(e.key==="ArrowUp"){sSel=Math.max(sSel-1,0);hl();e.preventDefault();} else if(e.key==="Enter") pick(sSel); else if(e.key==="Escape"){sOut.style.display="none";sIn.blur();} });
+document.addEventListener("keydown",e=>{ if(e.target===sIn) return; if(e.key==="/"){e.preventDefault();sIn.focus();} if(e.key==="f"||e.key==="F") fit();
+  if(e.key==="Escape"){ if(panel.style.display==="block") select(null); else if(view.scene!=="overview") go("overview"); } });
+document.addEventListener("click",e=>{ if(!e.target.closest("#searchwrap")) sOut.style.display="none"; });
+
+/* ---------- legend ---------- */
+(function(){ const L=document.getElementById("legend");
+  let h=`<button class="hide" title="Hide">hide</button><h4>Where it happens (background bands)</h4>`;
+  for(const z in ZONE) h+=`<div class="row"><span class="sw" style="background:${ZONE[z].fill}"></span><b>${ZONE[z].name}</b>: ${ZONE[z].what}</div>`;
+  h+=`<h4 style="margin-top:8px">Kinds of box</h4>`;
+  ["raw","step","check","vault","freeze","result","compare","web"].forEach(k=>{ const K=KIND[k];
+    h+=`<div class="row"><span class="sw" style="background:${K.fill};border:2px ${K.dash?"dashed":"solid"} ${K.stroke}"></span>${K.label}</div>`; });
+  h+=`<div class="row" style="margin-top:4px"><svg width="22" height="10"><line x1="0" y1="5" x2="22" y2="5" stroke="#8b8e96" stroke-width="2"/></svg>“this feeds into that”</div>`;
+  L.innerHTML=h; const chip=document.createElement("button"); chip.id="legchip"; chip.textContent="Legend"; document.body.appendChild(chip);
+  const show=v=>{ L.style.display=v?"block":"none"; chip.style.display=v?"none":"block"; };
+  L.querySelector(".hide").onclick=()=>show(false); chip.onclick=()=>show(true);
+  show(window.innerWidth>=1400 && window.innerHeight>=850);
+})();
+
+/* ---------- PNG export ---------- */
+document.getElementById("bPng").onclick=()=>{
+  const S=bbox, scale=2, W=Math.ceil(S.maxX-S.minX), H=Math.ceil(S.maxY-S.minY);
+  const clone=svg.cloneNode(true); clone.setAttribute("width",W*scale); clone.setAttribute("height",H*scale);
+  clone.setAttribute("viewBox",`${S.minX} ${S.minY} ${W} ${H}`); clone.querySelector("#world").removeAttribute("transform");
+  // inline css variables + classes
+  const css=[...document.styleSheets].map(s=>{try{return [...s.cssRules].map(r=>r.cssText).join("\n")}catch(e){return ""}}).join("\n");
+  const st=document.createElementNS(NS,"style"); st.textContent=css; clone.insertBefore(st,clone.firstChild);
+  const bg=document.createElementNS(NS,"rect"); bg.setAttribute("x",S.minX);bg.setAttribute("y",S.minY);bg.setAttribute("width",W);bg.setAttribute("height",H);bg.setAttribute("fill",getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
+  clone.querySelector("#world").insertBefore(bg,clone.querySelector("#world").firstChild);
+  let src=new XMLSerializer().serializeToString(clone);
+  // resolve var(--x)
+  const cs=getComputedStyle(document.documentElement); src=src.replace(/var\((--[a-z0-9-]+)\)/g,(m,v)=>cs.getPropertyValue(v).trim()||m);
+  const img=new Image(); img.onload=()=>{ const c=document.createElement("canvas"); c.width=W*scale;c.height=H*scale;
+    c.getContext("2d").drawImage(img,0,0); c.toBlob(b=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(b);
+      a.download=(view.scene==="overview"?"neodig_overview":"neodig_"+view.scene)+(document.documentElement.dataset.theme==="dark"?"_dark":"")+".png"; a.click(); }); };
+  img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(src);
+};
+
+/* ---------- theme ---------- */
+const SUN="M12 4V2M12 22v-2M4.9 4.9 3.5 3.5M20.5 20.5l-1.4-1.4M4 12H2M22 12h-2M4.9 19.1l-1.4 1.4M20.5 3.5l-1.4 1.4M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10Z";
+const MOON="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z";
+function setTheme(t,save){ document.documentElement.dataset.theme=t; document.getElementById("themeIcon").setAttribute("d",t==="dark"?SUN:MOON);
+  if(save) try{localStorage.setItem("ccmap-theme",t);}catch(e){} }
+document.getElementById("theme").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark",true);
+document.addEventListener("keydown",e=>{ if(e.target.tagName!=="INPUT" && (e.key==="t"||e.key==="T")) document.getElementById("theme").click(); });
+
+/* ---------- start ---------- */
+const qs=new URLSearchParams(location.search);
+let th=qs.get("theme"); if(!th){ try{th=localStorage.getItem("ccmap-theme");}catch(e){} }
+if(!th) th=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";
+setTheme(th,false); requestAnimationFrame(()=>document.documentElement.classList.add("ready"));
+if(qs.get("export")) document.body.classList.add("export");
+view.scene = qs.get("view") || "overview"; if(!ALL[view.scene]) view.scene="overview";
+draw(); fit(qs.get("export")?12:30);
+window.__map={go,select,fit,bbox:()=>bbox};
+})();
+</script>
+</body>
+</html>
