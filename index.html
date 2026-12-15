@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>(function(){var q=new URLSearchParams(location.search),t=q.get("theme");try{t=t||localStorage.getItem("ccmap-theme")}catch(e){}
-if(!t)t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.dataset.theme=t;})();</script>
+if(!t)t="light";document.documentElement.dataset.theme=t;})();</script>
 <title>NeoDig: how it works, in one picture</title>
 <style>
 :root{
@@ -18,7 +18,7 @@ if(!t)t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?
   --z-laptop:rgba(214,140,60,.10); --z-laptop-ink:#8a5a24;
   --z-gideon:rgba(140,90,200,.075); --z-gideon-ink:#6b4a92;
   --k-raw:#fffdf7; --k-raw-b:#c19a48;  --k-step:#ffffff; --k-step-b:#8796ad;  --k-check:#fcf8fd; --k-check-b:#9a7aa6;
-  --k-freeze:#232833; --k-freeze-b:#11141a; --k-vault:#fff6f3; --k-vault-b:#c0664f; --k-result:#f5faf5; --k-result-b:#4f9a5a;
+  --k-freeze:#eef1f8; --k-freeze-b:#3b4a6b; --k-vault:#fff6f3; --k-vault-b:#c0664f; --k-result:#f5faf5; --k-result-b:#4f9a5a;
   --k-compare:#fffaeb; --k-compare-b:#c39a2a; --k-web:#fff7ee; --k-web-b:#c9803a; --hatch:#ecc9bf;
   --p-bg:rgba(0,0,0,.028); --p-ink:#3a3b36; --p-mute:#7a7972; --p-soft:rgba(40,40,30,.13); --p-acc:#d69a22; --p-acc2:#56a06a;
   --p-neg:#d1453b; --p-pos:#3b78d8; --p-nA:#2f3a4a; --p-nB:#8a93a3; --p-plate:#f1e7c9; --p-col:#c8a24e; --p-cell:#f4dede; --p-nuc:#c98f8f;
@@ -116,7 +116,7 @@ body.export .edge path.flow{display:none}
 .p-band{fill:var(--p-acc);opacity:.18} .p-resid{stroke:var(--p-neg);stroke-width:1.6;stroke-dasharray:2 2}
 .p-out{fill:var(--p-neg)} .p-outpos{fill:var(--p-pos)}
 .p-mag{fill:none;stroke:var(--p-ink);stroke-width:2.6} .p-magh{stroke:var(--p-ink);stroke-width:4;stroke-linecap:round}
-.p-fp{stroke:#9fb4ff;stroke-width:1.6;opacity:.8}
+.p-fp{stroke:var(--k-freeze-b);stroke-width:1.6;opacity:.8}
 .p-thr{stroke:var(--p-ink);stroke-width:1.3;stroke-dasharray:4 3}
 .p-layer0{fill:var(--p-acc);opacity:.55} .p-layer1{fill:var(--p-acc2);opacity:.55} .p-layer2{fill:var(--p-pos);opacity:.55}
 .p-cloud{fill:var(--p-soft)} .p-win{fill:var(--card);stroke:var(--p-soft)} .p-winbar{fill:var(--p-soft)}
@@ -841,7 +841,7 @@ P.search = () => twoGroups(84,42,{seed:9,box:true})+`<g transform="translate(176
 P.nulls = () => { seed=41; let s=""; for(let i=0;i<7;i++) for(let j=0;j<7;j++) s+=rect(14+j*9,10+i*9,8,8,1.5,rnd()<0.5?"p-hneg":"p-hpos").replace('/>',` fill-opacity="${R(0.1,0.45).toFixed(2)}"/>`);
   const hb=[4,9,16,24,28,24,16,10,6,3,2,1]; hb.forEach((h,i)=>s+=rect(100+i*10,72-h*2,8,h*2,1.5,i>8?"p-out":"p-soft"));
   s+=line(100,73,222,73,"p-axis")+text(232,36,"null","p-tb")+text(232,52,"model","p-tb")+text(232,68,"+ plants","p-t"); return s; };
-P.freeze = () => lock(54,40,2.1)+`<g class="p-fp">${[0,1,2,3].map(i=>`<path d="M${110+i*4},${66-i*2} q${30-i*4},-${40-i*6} ${60-i*8},0" fill="none"/>`).join("")}</g>`+text(196,34,"manifest","p-tbw")+text(196,52,"SHA-256 fingerprint","p-tw");
+P.freeze = () => lock(54,40,2.1)+`<g class="p-fp">${[0,1,2,3].map(i=>`<path d="M${110+i*4},${66-i*2} q${30-i*4},-${40-i*6} ${60-i*8},0" fill="none"/>`).join("")}</g>`+text(196,34,"manifest","p-tb")+text(196,52,"SHA-256 fingerprint","p-t");
 P.reading = () => { seed=55; let s=""; const v=[0.4,1.8,2.6,0.7,3.1,2.2,0.3,2.9,1.2,3.4,0.6,2.0];
   v.forEach((h,i)=>s+=rect(18+i*13,72-h*17,9,h*17,2,h>1.9?"p-acc":"p-soft")); s+=`<line x1="12" y1="${72-1.9*17}" x2="178" y2="${72-1.9*17}" class="p-thr"/>`;
   s+=text(190,30,"e-values","p-tb")+text(190,46,"e-BH at α = 5%","p-t")+text(190,62,"read once, logged","p-t"); return s; };
@@ -1105,7 +1105,7 @@ const KIND = {
   raw:{fill:"var(--k-raw)",stroke:"var(--k-raw-b)",label:"Raw data"},
   step:{fill:"var(--k-step)",stroke:"var(--k-step-b)",label:"Processing step"},
   check:{fill:"var(--k-check)",stroke:"var(--k-check-b)",label:"Checking step"},
-  freeze:{fill:"var(--k-freeze)",stroke:"var(--k-freeze-b)",label:"The freeze",ink:"#fff"},
+  freeze:{fill:"var(--k-freeze)",stroke:"var(--k-freeze-b)",label:"The freeze"},
   vault:{fill:"var(--k-vault)",stroke:"var(--k-vault-b)",label:"Held-back data",dash:"6 4"},
   result:{fill:"var(--k-result)",stroke:"var(--k-result-b)",label:"Results"},
   compare:{fill:"var(--k-compare)",stroke:"var(--k-compare-b)",label:"Comparison with GIDEON"},
@@ -1280,7 +1280,7 @@ function draw(){
     const r=el("rect",{class:"box",width:it.w,height:it.h,rx:n.kind==="raw"?6:14,fill:k.fill,stroke:k.stroke,filter:"url(#sh)"},g);
     if(k.dash) r.setAttribute("stroke-dasharray",k.dash);
     if(n.kind==="vault") el("rect",{x:4,y:4,width:it.w-8,height:it.h-8,rx:11,fill:"url(#hatch)",opacity:.35},g);
-    if(n.kind!=="freeze" && !n.ghost){ el("path",{d:`M${n.kind==="raw"?6:14},0 H${it.w-(n.kind==="raw"?6:14)}`,stroke:k.stroke,"stroke-width":3.5,"stroke-linecap":"round"},g); }
+    if(!n.ghost){ el("path",{d:`M${n.kind==="raw"?6:14},0 H${it.w-(n.kind==="raw"?6:14)}`,stroke:k.stroke,"stroke-width":3.5,"stroke-linecap":"round"},g); }
     const ink = k.ink||"var(--ink)";
     let y=18+16;
     if(n.icon){ const ic=el("text",{x:it.w-14,y:28,"text-anchor":"end","font-size":20},g); ic.textContent=n.icon; }
@@ -1449,7 +1449,7 @@ document.addEventListener("keydown",e=>{ if(e.target.tagName!=="INPUT" && (e.key
 /* ---------- start ---------- */
 const qs=new URLSearchParams(location.search);
 let th=qs.get("theme"); if(!th){ try{th=localStorage.getItem("ccmap-theme");}catch(e){} }
-if(!th) th=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";
+if(!th) th="light";
 setTheme(th,false); requestAnimationFrame(()=>document.documentElement.classList.add("ready"));
 if(qs.get("export")) document.body.classList.add("export");
 view.scene = qs.get("view") || "overview"; if(!ALL[view.scene]) view.scene="overview";
